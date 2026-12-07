@@ -34,7 +34,7 @@ export function controlPossessed(w, ctl, dt) {
     const l = Math.hypot(ctl.mx, ctl.my);
     const dx = l ? ctl.mx / l : u.faceX, dy = l ? ctl.my / l : u.faceY;
     for (let k = 0; k < 8; k++) stepBy(w, u, dx * B.dodgeDist / 8, dy * B.dodgeDist / 8);
-    u.dodgeT = B.dodgeCooldown; u.invuln = 0.3;
+    u.dodgeT = B.dodgeCooldown; u.invuln = 0.5;
     if (w.mods.dodgeWeb) w.zones.push({ k: 'web', x: u.x, y: u.y, r: 1.2, t: 3, team: 0 });
   }
   if (!u.st.root) stepBy(w, u, ctl.mx * speedOf(u) * dt, ctl.my * speedOf(u) * dt);

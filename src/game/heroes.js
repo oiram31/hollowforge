@@ -83,7 +83,7 @@ export function heroThink(w, u, dt) {
   if (u.st.taunted && u.st.taunted.by.hp > 0) return fight(w, u, u.st.taunted.by, dt);
   // 4. corps possédé à portée (ou toujours, pour le trait « vise le possédé »)
   const pos = w.units.find((o) => o.id === w.possessedId && o.hp > 0);
-  if (pos && Math.hypot(pos.x - u.x, pos.y - u.y) < (u.traits?.includes('hunter') ? 8 : 3.5)) return fight(w, u, pos, dt);
+  if (pos && Math.hypot(pos.x - u.x, pos.y - u.y) < (u.traits?.includes('hunter') ? 8 : 3.5) && (w.focus < B.possessedFocusMax || u.traits?.includes('hunter'))) { w.focus++; return fight(w, u, pos, dt); }
   // 5. monstre à portée
   const near = nearest(foes, u.x, u.y, u.def.ranged ? 4 : 2.6);
   if (near) return fight(w, u, near, dt);

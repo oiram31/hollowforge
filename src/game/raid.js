@@ -130,6 +130,7 @@ function applyTraits(u) {
 function onDeath(w, u, src, opts) {
   if (u.dead) return;
   u.dead = true;
+  w.fx.push({ k: 'burst', x: u.x, y: u.y, color: u.team === 1 ? '#e5483b' : '#9aa7b8', n: 10, t: 0.6 });
   if (u.team === 1) {
     const st = w.stats;
     st.kills++;
@@ -245,7 +246,7 @@ function terrain(w, u, dt) {
 
 export function stepRaid(w, dt, ctl) {
   if (w.result) return;
-  w.t += dt; w.waveT += dt;
+  w.t += dt; w.waveT += dt; w.focus = 0;
   for (const u of w.units) { u.px = u.x; u.py = u.y; }
   tickPossession(w, dt);
   if (ctl) controlPossessed(w, ctl, dt);
@@ -261,6 +262,8 @@ export function stepRaid(w, dt, ctl) {
     if (u.id === w.possessedId) continue;
     if (u.team === 1) heroThink(w, u, dt); else monsterThink(w, u, dt);
   }
+  const me = w.units.find((o) => o.id === w.possessedId && o.hp > 0);
+  if (me?.kind === 'champion' && w.rooms.some((r) => r.id === 'crypt' && Math.hypot(r.x + r.w / 2 - me.x, r.y + r.h / 2 - me.y) < 2.5)) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.03 * dt);
   tickTraps(w, dt);
   tickProjectiles(w, dt);
   tickZones(w, dt);

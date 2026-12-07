@@ -30,3 +30,5 @@
 - Tutoriel : chaque bulle n'est montrée qu'une fois (mémorisé dans la sauvegarde).
 - Outil Reboucher : remet de la roche sur un couloir vide (5 or × palier de zone), refusé s'il bloquerait le dernier chemin.
 - Revenus relevés provisoirement (25 or par héros, zone 1 ×1, raids d'histoire ×0,8, 400 or au départ) : la partie était trop pauvre ; l'équilibrage complet (étape 10) reste à finir.
+- Corps possédé : encaisse 45 % des dégâts, au plus 2 héros le visent à la fois (sauf trait « vise le possédé »), esquive invincible 0,5 s. La Crypte soigne le champion possédé à moins de 2,5 cases (3 % PV/s).
+- Les planches générées en .webp peuvent être renommées en .png : le navigateur lit l'image quel que soit son format.

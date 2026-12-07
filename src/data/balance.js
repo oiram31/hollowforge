@@ -11,7 +11,7 @@ export const BALANCE = {
   critChance: 0.08, critMult: 1.75,
   // possession
   gaugeMax: 100, gaugeDrain: 4, gaugeRegen: 6, gaugeOnKill: 10, swapCooldown: 3,
-  possessedBonus: 1.6,       // le corps possédé frappe plus fort (le joueur)
+  possessedBonus: 1.6, possessedDefense: 0.45, possessedFocusMax: 2,       // le corps possédé frappe plus fort (le joueur)
   dodgeCooldown: 1.2, dodgeDist: 2.2,
   // raid
   heartSeconds: 3, groupDelay: 22, raidMaxSeconds: 300,

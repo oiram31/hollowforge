@@ -62,7 +62,8 @@ export function affixText(a) {
 export function itemLines(it) {
   const lines = [];
   const imp = baseOf(it.base).implicit;
-  lines.push((imp[0] === 'armor' ? `+${Math.round(imp[1] * (1 + it.ilvl * 0.08))} armure` : `+${pct(imp[1])} ${imp[0]}`));
+  const IMP = { dmg: 'dégâts', hp: 'PV', crit: 'critique', cdr: 'recharge des compétences', atkspd: "vitesse d'attaque", res_shadow: "résistance à l'ombre" };
+  lines.push((imp[0] === 'armor' ? `+${Math.round(imp[1] * (1 + it.ilvl * 0.08))} armure` : `+${pct(imp[1])} ${IMP[imp[0]] || imp[0]}`));
   for (const a of it.affixes) lines.push(affixText(a));
   if (it.legendary) { const L = LEGENDARIES.find((l) => l.id === it.legendary); lines.push('★ ' + L.desc + (it.ancestral ? ' (ancestral ×1,5)' : '')); }
   if (it.curse) { const c = CURSES_ITEM.find((x) => x.id === it.curse); lines.push('✖ ' + c.name.replace('{p}', pct(Math.abs(c.v))).replace('{v}', Math.abs(c.v))); }

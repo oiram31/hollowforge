@@ -35,6 +35,7 @@ export function damage(w, src, tgt, raw, opts = {}) {
   if (opts.trap) dmg *= 1 - (tgt.learned[opts.trap] || 0);
   dmg = opts.pure ? dmg : mitigate(dmg, tgt.armor * (tgt.st.armorBreak ? 0.5 : 1), opts.element ? tgt.res[opts.element] : 0);
   if (tgt.st.shield) dmg *= 1 - tgt.st.shield.power;
+  if (tgt.id === w.possessedId) dmg *= B.possessedDefense; // le joueur encaisse moins
   tgt.hp -= dmg;
   if (!opts.silent) tgt.flash = 0.12, w.fx.push({ k: 'dmg', x: tgt.x, y: tgt.y - 0.3, v: Math.round(dmg), crit, team: tgt.team, t: 0.7 });
   if (tgt.team === 1) {

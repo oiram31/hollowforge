@@ -79,7 +79,7 @@ export function drawWorld(r, w, alpha) {
     const flip = (side || row === 'attack') && u.faceX < 0;
     let name = `${base}_${row}_${frame}`;
     if (!SPRITES.has(name) && u.kind === 'champion') name = `hero_${u.def.id}_${row}_${frame}`;
-    if (!sprite(ctx, name, x, y, rad * 2.6, u.flash > 0, flip)) drawBody(ctx, u.def, x, y, rad, ring, u.flash, u.kind === 'champion' ? '#8090a8' : u.tint);
+    if (!sprite(ctx, name, x, y, T * (u.boss ? 1.8 : 1.3) * (u.swing > 0 ? 1.05 : 1), u.flash > 0, flip)) drawBody(ctx, u.def, x, y, rad, ring, u.flash, u.kind === 'champion' ? '#8090a8' : u.tint);
     else { ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + rad, rad, rad * 0.4, 0, 0, 7); ctx.stroke(); }
     if (u.boss || u.avenger) label(ctx, u.boss ? u.boss.name.split(',')[0] : u.name, x, y - rad - 14, 11, '#ffd84a');
     // barre de vie
@@ -92,11 +92,13 @@ export function drawWorld(r, w, alpha) {
   for (const f of w.fx) {
     if (f.t <= 0) continue;
     ctx.globalAlpha = Math.min(1, f.t * 2);
+    if (f.k === 'dmg' && f.crit) for (let k = 0; k < 4; k++) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(X(f.x) + Math.cos(k * 1.6) * (0.7 - f.t) * 40, Y(f.y) + Math.sin(k * 1.6) * (0.7 - f.t) * 40, 3, 3); }
     if (f.k === 'dmg') label(ctx, String(f.v), X(f.x), Y(f.y) - (0.7 - f.t) * 30, f.crit ? 16 : 12, f.team === 1 ? '#fff' : '#ff6060');
     else if (f.k === 'heal') label(ctx, '+' + f.v, X(f.x), Y(f.y) - (0.8 - f.t) * 30, 12, '#7fd34a');
     else if (f.k === 'ring' || f.k === 'trap') { ctx.strokeStyle = f.color || TRAPCOL[f.id] || '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(f.x), Y(f.y), (f.r || 1) * T * (1.2 - f.t), 0, 7); ctx.stroke(); }
     else if (f.k === 'soul') { circle(ctx, X(f.x), Y(f.y) - (1 - f.t) * 40, 7, '#3cdce6', '#fff', 2); }
     else if (f.k === 'bolt') { ctx.strokeStyle = '#a020ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(f.x), 0); ctx.lineTo(X(f.x), Y(f.y)); ctx.stroke(); }
+    else if (f.k === 'burst') for (let k = 0; k < f.n; k++) { const a = k * 2.4 + f.x, d = (0.6 - f.t) * T * 1.6; ctx.fillStyle = k % 3 ? f.color : '#fff'; ctx.fillRect(X(f.x) + Math.cos(a) * d - 2, Y(f.y) + Math.sin(a) * d - 2 + (0.6 - f.t) * 20, 4, 4); }
     else if (f.k === 'text') label(ctx, f.v, X(f.x), Y(f.y), 16, '#ffd84a');
     ctx.globalAlpha = 1;
   }
