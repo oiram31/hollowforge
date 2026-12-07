@@ -13,6 +13,7 @@ import { computeFlow, heroPath } from '../game/pathfinding.js';
 import { fitGrid, drawGrid } from '../render/renderer.js';
 import { drawObjects, drawPath } from '../render/scene.js';
 import { audio } from '../core/audio.js';
+import { gestures, placeView } from './gestures.js';
 
 const TABS = [['dig', 'Creuser'], ['fill', 'Reboucher'], ['trap', 'Pièges'], ['lair', 'Repaires'], ['room', 'Salles'], ['sell', 'Vendre']];
 
@@ -54,12 +55,12 @@ app.screens.prep = {
     body.innerHTML = opts.map(([v, n]) => `<option value="${v}" ${s.startBody === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
     body.onchange = () => { s.startBody = body.value; };
     if (!opts.some(([v]) => v === s.startBody)) s.startBody = opts[0]?.[0] || null;
-    this.onTap = (e) => this.tap(e);
-    app.r.canvas.addEventListener('pointerdown', this.onTap);
+    this.view = { zoom: 1, px: 0, py: 0 };
+    this.off = gestures(app.r.canvas, (e) => this.tap(e), this.view, 1, 4);
     this.refresh();
     tutorialTip('prep');
   },
-  leave() { app.r.canvas.removeEventListener('pointerdown', this.onTap); },
+  leave() { this.off(); },
   launch() {
     const s = app.state;
     if (!this.spec) return toast('Aucun raid disponible ici.');
@@ -116,7 +117,7 @@ app.screens.prep = {
   render() {
     const s = app.state, g = getGrid(s, this.z), r = app.r;
     const cards = this.el.querySelectorAll('.card'), top = cards[0].getBoundingClientRect().bottom + 4, bot = cards[1].getBoundingClientRect().top - 4;
-    r.tile = Math.max(8, Math.floor(Math.min(r.w / g.w, (bot - top) / g.h))); r.cam.x = -(r.w - g.w * r.tile) / 2; r.cam.y = -top;
+    placeView(r, g, this.view, top, bot, Math.min(r.w / g.w, (bot - top) / g.h));
     drawGrid(r, g); drawObjects(r, g);
     drawPath(r, g, this.preview || heroPath(g));
     if (this.sel !== null && this.sel !== undefined) {

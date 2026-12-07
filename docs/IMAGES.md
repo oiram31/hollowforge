@@ -205,3 +205,32 @@ Généré par `node tools/make-prompts.js`. Le jeu se joue sans images ; chaque 
 ```
 2D pixel art, stylized dark fantasy, 16-bit SNES era style, top-down RPG game, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, dark 1-pixel outlines, limited color palette, simple pixel shading, each frame about 16x16 pixels scaled up. Bright glowing magic effects, each a single compact shape. Grid of 4 columns and 2 rows. Row 1: arrow, fireball, ice shard, green poison cloud. Row 2: cyan soul wisp, white slash arc, golden light burst, purple shadow bolt. solid flat pure magenta background (#FF00FF) everywhere, wide empty magenta space between frames, every frame centered in its cell, no ground, no shadow on the background, no text, no numbers, no frame borders.
 ```
+
+## Habillage du menu (facultatif)
+
+Fonds plein écran (pas de magenta), cadres et bouton qui remplissent toute l'image, logo sur fond magenta.
+
+### 41. ui_title.png
+```
+2D pixel art, stylized dark fantasy, 16-bit SNES era style, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, limited color palette, simple pixel shading. Vertical portrait game title screen background, 9:16 aspect ratio, a dark underground dungeon hall seen from the front, a glowing crimson crystal heart on an altar in the center, stone pillars, bones, purple and cyan soul fire torches, ember orange glow, deep night blue shadows, empty dark area in the upper third and in the lower half for the title and buttons, no characters, no text, no letters, no logo, no frame.
+```
+
+### 42. ui_menu.png
+```
+2D pixel art, stylized dark fantasy, 16-bit SNES era style, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, limited color palette, simple pixel shading. Vertical portrait game menu background, 9:16 aspect ratio, dark dungeon stone wall texture with subtle cracks, faint cyan runes and a few distant ember orange torches, very dark and calm so that text stays readable on top, no characters, no objects in the middle, no text, no letters, no frame.
+```
+
+### 43. ui_panel.png
+```
+2D pixel art, stylized dark fantasy, 16-bit SNES era style, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, limited color palette, simple pixel shading. A single square user interface panel filling the whole image, dark stone and black iron frame with ornate gothic corners and small rivets, thick decorated border on all four sides, the center is a plain flat very dark blue-grey area with no details, symmetric, seen straight on, no background around it, no text, no shadow.
+```
+
+### 44. ui_button.png
+```
+2D pixel art, stylized dark fantasy, 16-bit SNES era style, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, limited color palette, simple pixel shading. A single wide rectangular user interface button filling the whole image, 3:1 aspect ratio, dark carved stone with a thin ember orange metal border and small corner ornaments, the center is a plain flat dark area with no details, symmetric, seen straight on, no background around it, no text, no shadow.
+```
+
+### 45. ui_logo.png
+```
+2D pixel art, stylized dark fantasy, 16-bit SNES era style, crisp hard pixel edges, no anti-aliasing, no blur, no 3D, no realistic rendering, limited color palette, simple pixel shading. Game logo with the single word HOLLOWFORGE in big bold carved stone and molten ember orange letters, glowing cyan soul cracks, a small anvil and skull ornament under the word, centered, wide horizontal composition, solid flat pure magenta background (#FF00FF) everywhere around the logo, no other text, no frame.
+```

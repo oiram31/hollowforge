@@ -1,5 +1,5 @@
 // Service worker : réseau d'abord (toujours la dernière version), cache en secours hors ligne ; prend la main dès l'installation.
-const VERSION = 'hf-1.3.2';
+const VERSION = 'hf-1.4.0';
 const FILES = [
   // FILES:BEGIN (mis à jour par node tools/sw-list.js)
   './',
@@ -52,9 +52,11 @@ const FILES = [
   './src/render/slicer.js',
   './src/render/sprites.js',
   './src/ui/app.js',
+  './src/ui/gestures.js',
   './src/ui/menus.js',
   './src/ui/prep.js',
   './src/ui/raidscreen.js',
+  './src/ui/skin.js',
   './src/ui/style.css',
   './src/version.js',
   // FILES:END

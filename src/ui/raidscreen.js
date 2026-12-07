@@ -11,7 +11,7 @@ import { castSpell, triggerTrap, SPELLS } from '../game/lordspells.js';
 import { prepareRaid, applyRaid, lootHook } from '../game/progression.js';
 import { rarityOf } from '../game/loot.js';
 import { drawWorld } from '../render/scene.js';
-import { fitGrid } from '../render/renderer.js';
+import { gestures, placeView } from './gestures.js';
 
 const FX_SOUND = { dmg: 'hit', trap: 'trap', soul: 'soul', bolt: 'spell', ring: null };
 
@@ -25,8 +25,8 @@ app.screens.raid = {
     audio.intensity = 1;
     const el = app.mount(h(`<div class="screen clear" style="padding:0">
       <div class="hud-top">
-        <div class="row"><span style="color:#3cdce6;width:5.5em">Emprise</span><div class="bar grow"><i id="gauge" style="background:#3cdce6"></i></div></div>
-        <div class="row"><span style="color:#e5483b;width:5.5em">Malveillance</span><div class="bar grow"><i id="malice" style="background:#e5483b"></i></div></div>
+        <div class="row"><span style="color:#3cdce6;width:8.5em">Emprise <b id="gv"></b></span><div class="bar grow"><i id="gauge" style="background:#3cdce6"></i></div></div>
+        <div class="row"><span style="color:#e5483b;width:8.5em">Malveillance <b id="mv"></b></span><div class="bar grow"><i id="malice" style="background:#e5483b"></i></div></div>
         <div class="row"><span id="waves"></span><span class="grow"></span><span id="heart"></span></div>
         ${meta.curses ? `<div class="dim">${meta.curses.map(esc).join(' · ')}</div>` : ''}
       </div>
@@ -38,11 +38,11 @@ app.screens.raid = {
     bindJoystick(el.querySelector('#joy'), el.querySelector('#joy i'));
     el.querySelector('#leave').onclick = () => { if (possessed(this.w)) { release(this.w); audio.play('ui'); } else this.possessNearest(); };
     this.mode = null; this.setMode();
-    this.onTap = (e) => this.tap(e);
-    app.r.canvas.addEventListener('pointerdown', this.onTap);
+    this.view = { zoom: 1, px: 0, py: 0 };
+    this.off = gestures(app.r.canvas, (e) => this.tap(e), this.view, 0.5, 4);
     tutorialTip('raid');
   },
-  leave() { app.r.canvas.removeEventListener('pointerdown', this.onTap); audio.intensity = 0; input.stick.x = input.stick.y = 0; },
+  leave() { this.off(); audio.intensity = 0; input.stick.x = input.stick.y = 0; },
   setMode() {
     const lord = !possessed(this.w);
     if (this.mode === lord) return;
@@ -52,7 +52,7 @@ app.screens.raid = {
     this.el.querySelector('#leave').textContent = lord ? 'Posséder' : 'Quitter le corps';
     if (lord) {
       for (const sp of SPELLS) {
-        const b = h(`<button data-s="${sp.id}">${esc(sp.name)}<br><span class="dim">${B.spells[sp.id].cost}</span></button>`);
+        const b = h(`<button data-s="${sp.id}">${esc(sp.name)}<br><span class="dim">${B.spells[sp.id].cost} Malv.</span></button>`);
         b.onclick = () => { this.spell = this.spell === sp.id ? null : sp.id; act.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.s === this.spell)); if (this.spell) toast('Touche le donjon pour lancer le sort.'); };
         act.append(b);
       }
@@ -113,14 +113,17 @@ app.screens.raid = {
     const w = this.w, r = app.r, g = w.g;
     const u = possessed(w);
     if (u) {
-      r.tile = Math.min(56, Math.floor(r.w / 7.5));
+      r.tile = Math.floor(Math.min(56, r.w / 7.5) * Math.min(2, this.view.zoom)); this.view.px = this.view.py = 0;
       const tx = u.x * r.tile - r.w / 2, ty = u.y * r.tile - r.h * 0.45;
       r.cam.x += (tx - r.cam.x) * 0.15; r.cam.y += (ty - r.cam.y) * 0.15;
-    } else { fitGrid(r, g, 0.82); r.cam.y = -95; }
+    } else placeView(r, g, this.view, 95, r.h - 10, Math.min(r.w / g.w, (r.h - 105) / g.h));
     drawWorld(r, w, alpha);
     const el = this.el;
     el.querySelector('#gauge').style.width = w.gauge + '%';
     el.querySelector('#malice').style.width = w.malice + '%';
+    el.querySelectorAll('[data-s]').forEach((b) => { b.style.opacity = w.malice >= B.spells[b.dataset.s].cost * (w.mods.spellCost || 1) ? 1 : 0.45; });
+    el.querySelector('#gv').textContent = Math.floor(w.gauge);
+    el.querySelector('#mv').textContent = Math.floor(w.malice) + '/' + B.maliceMax;
     const heroes = w.units.filter((o) => o.team === 1 && o.hp > 0 && !o.gone).length;
     el.querySelector('#waves').textContent = `Vagues ${w.waveIdx}/${w.waves.length} · Héros ${heroes}`;
     el.querySelector('#heart').textContent = `Cœur ${Math.round(100 * (1 - w.heartProgress))} %`;

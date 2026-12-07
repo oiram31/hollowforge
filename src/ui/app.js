@@ -54,7 +54,7 @@ export function resBar(s) {
 app.screens.title = {
   enter() {
     const has = !!readSave(localStorage);
-    const el = app.mount(h(`<div class="screen"><h1 style="margin-top:12vh">HOLLOWFORGE</h1><p class="dim" style="text-align:center">Creuse. Piège. Possède. Ressuscite.</p>
+    const el = app.mount(h(`<div class="screen title"><h1 style="margin-top:12vh">HOLLOWFORGE</h1><p class="dim" style="text-align:center">Creuse. Piège. Possède. Ressuscite.</p>
       <div class="col" style="margin:auto 24px">
         ${has ? '<button class="primary" id="cont">Continuer</button>' : ''}
         <button id="new" class="${has ? '' : 'primary'}">Nouvelle partie</button>

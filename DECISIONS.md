@@ -33,3 +33,5 @@
 - Corps possédé : encaisse 45 % des dégâts, au plus 2 héros le visent à la fois (sauf trait « vise le possédé »), esquive invincible 0,5 s. La Crypte soigne le champion possédé à moins de 2,5 cases (3 % PV/s).
 - Les planches générées en .webp peuvent être renommées en .png : le navigateur lit l'image quel que soit son format.
 - Découpeur : ignore les poussières de compression (JPG) et travaille sur une copie réduite à 512 px (beaucoup plus rapide, suffisant pour la taille d'affichage).
+- Zoom : pincer (ou molette) et glisser pour déplacer, en préparation et en raid (vue du Seigneur). En possession, le zoom change la taille et la caméra reste sur le personnage. Un appui ne compte comme « toucher » que si le doigt n'a pas glissé.
+- Habillage facultatif du menu : assets/sheets/ui_title.png, ui_menu.png (fonds), ui_panel.png et ui_button.png (cadres étirés par border-image), ui_logo.png (fond magenta retiré).
