@@ -10,6 +10,6 @@
 - [x] 8. 6 zones (eau, racines qui repoussent après 2 raids, glace, lave, 2 entrées en zone 6), boss à 3 phases avec attaques annoncées (zones rouges 0,8 s), légendaire + âme unique garantis, carte des zones, tutoriel des 4 premiers raids.
 - [x] 9. Siège éternel (paliers infinis, 2 à 4 Malédictions, légendaires ancestraux dès le palier 20), Marques de l'abîme à rendements décroissants, défi de la semaine à graine fixe avec score local.
 - [ ] 10. EN COURS : tools/sim.js écrit (bot complet, modèle abstrait calibré sur vrais raids, rapport docs/BALANCE.md). Revenus et XP indexés sur la puissance des héros, groupes lissés. Reste : régler balance.js (zones trop courtes : ~11 h au lieu de 45-55 h ; après-jeu 7 h au lieu de 50 h). Lancer RUNS=2 NOCALIB=1 node tools/sim.js pour itérer, TRACE=1 pour le détail.
-- [ ] 11. Découpeur de planches, sprites.html.
-- [ ] 12. Son, particules, options, export/import, Codex.
-- [ ] 13. Passage de qualité.
+- [x] 11. Découpeur de planches (fond magenta, zones connectées, fusion des miettes, tri en lignes, repli en grille, cache IndexedDB invalidé si la taille change), src/data/sprites.js, tools/sprites.html. Planches de test générées en mémoire dans tests/slicer.test.js (aucun fichier à supprimer).
+- [x] 12. Sons Web Audio synthétisés (coups, pièges, sorts, butin par rareté, possession, alarme, musique en boucle plus intense en raid), effets (chiffres, anneaux, âmes), options (volumes, vibrations, taille, vitesse du texte), export/import, Codex.
+- [ ] 13. Passage de qualité : tests OK (22/22), README et docs/IMAGES.md écrits, liste hors ligne vérifiée. Reste : finir le réglage de la simulation (étape 10), test navigateur Playwright.

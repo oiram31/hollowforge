@@ -19,3 +19,5 @@
 - Champions en raid : 1 + 2 par Crypte posée (6 au plus). Le corps de départ peut être n'importe lequel.
 - Nombre de héros d'un raid d'histoire lissé : `2 × 1,12^index`, en groupes de 4 au plus (au lieu de sauts aux raids 5 et 9).
 - Simulation : le combat est remplacé par un modèle de puissance (pièges × exposition, monstres, champions, bonus de possession) contre la puissance des héros ; la probabilité de victoire suit une logistique calibrée sur de vrais raids sans affichage. Le bot creuse des « bosses » en U pour allonger le chemin.
+- Les planches de test du découpeur sont générées en mémoire par le test (pas de fichiers à créer puis supprimer).
+- Une planche absente renvoie une réponse vide (204) via le service worker et tools/serve.js, pour ne pas afficher d'erreur 404 dans la console.

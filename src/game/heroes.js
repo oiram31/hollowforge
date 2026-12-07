@@ -12,7 +12,7 @@ export function makeGroups(rng, zone, raidIndex, { renown = 0, adapt = {}, level
   const z = ZONES[zone - 1];
   const base = zoneLevel(zone, raidIndex) + Math.floor(renown * B.renownLevelBonus) + levelBonus;
   // nombre total de héros lissé : ×heroCountGrowth par raid, réparti en groupes de 4 au plus
-  const total = Math.round(2 * B.heroCountGrowth ** raidIndex) + (rng.chance(renown * B.renownCountBonus) ? 1 : 0);
+  const total = Math.round(B.heroCountBase * B.heroCountGrowth ** raidIndex) + (rng.chance(renown * B.renownCountBonus) ? 1 : 0);
   const nGroups = Math.ceil(total / 4);
   const maxAdapt = Math.max(0, ...Object.values(adapt));
   const groups = [];

@@ -6,10 +6,13 @@ import { app } from './ui/app.js';
 import './ui/prep.js';
 import './ui/raidscreen.js';
 import './ui/menus.js';
+import { loadAllSheets } from './render/slicer.js';
+import { SPRITES } from './render/sprites.js';
 
 const renderer = makeRenderer(document.getElementById('c'));
 bindKeyboard();
 app.init(renderer);
+loadAllSheets(SPRITES).then(() => { renderer.cacheVer = -1; });
 startLoop((dt) => { input.update(); app.update(dt); }, (alpha) => app.render(alpha));
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollowforge — vérification des planches</title>
+<style>
+  body { background:#0b0e16; color:#e6e8ef; font:15px system-ui, sans-serif; margin:16px; }
+  h1 { color:#ff8a2a; } h2 { color:#3cdce6; margin-top:28px; }
+  .ok { color:#7fd34a; } .warn { color:#ffd84a; } .err { color:#e5483b; }
+  .cuts { display:flex; flex-wrap:wrap; gap:8px; }
+  .cut { background:repeating-conic-gradient(#222 0 25%, #333 0 50%) 0 0/16px 16px; border:2px solid #2c3446; border-radius:8px; padding:4px; text-align:center; font-size:12px; }
+  .cut canvas { display:block; max-width:96px; max-height:96px; margin:auto; }
+  label { display:block; margin:8px 0; }
+</style>
+</head>
+<body>
+<h1>Vérification des planches</h1>
+<p>Dépose tes images dans <code>assets/sheets/</code> avec les noms exacts ci-dessous, puis recharge cette page. Chaque dessin découpé doit porter le bon nom.</p>
+<label>Tolérance du magenta : <input type="range" id="tol" min="30" max="160" value="90"> <span id="tv">90</span></label>
+<div id="out"></div>
+<script type="module">
+  import { SHEETS } from '../src/data/sprites.js';
+  import { loadSheet } from '../src/render/slicer.js';
+  const out = document.getElementById('out');
+  async function run(tol) {
+    out.innerHTML = '';
+    for (const sheet of SHEETS) {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h2>${sheet.file} <small>(${sheet.cols} × ${sheet.rows}, ${sheet.names.length} dessins)</small></h2>`;
+      out.append(sec);
+      try {
+        indexedDB.deleteDatabase('hollowforge-sprites'); // pas de cache ici : on veut voir le vrai résultat
+        const r = await loadSheet(sheet, '../assets/sheets/', tol);
+        if (r.missing) { sec.insertAdjacentHTML('beforeend', '<p class="warn">Planche absente : le jeu utilise les formes provisoires.</p>'); continue; }
+        sec.insertAdjacentHTML('beforeend', r.error ? `<p class="${r.mode === 'échec' ? 'err' : 'warn'}">${r.error}</p>` : `<p class="ok">${r.cuts.length} dessins trouvés (zones connectées).</p>`);
+        const cuts = document.createElement('div'); cuts.className = 'cuts';
+        for (const c of r.cuts) { const d = document.createElement('div'); d.className = 'cut'; d.append(c.canvas); d.append(c.name); cuts.append(d); }
+        sec.append(cuts);
+      } catch (e) { sec.insertAdjacentHTML('beforeend', `<p class="err">Erreur : ${e.message}</p>`); }
+    }
+  }
+  const tol = document.getElementById('tol');
+  tol.onchange = () => { document.getElementById('tv').textContent = tol.value; run(+tol.value); };
+  run(90);
+</script>
+</body>
+</html>

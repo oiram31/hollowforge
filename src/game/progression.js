@@ -260,7 +260,8 @@ export function applyRaid(state, meta, w) {
     return sum;
   }
   const keep = win ? 1 : B.defeatLootKeep;
-  const kindMult = meta.kind === 'free' ? freeMult(zsMain) : meta.kind === 'endless' ? 1.2 : 0.6;
+  // income : réglage par zone (données) qui fixe la durée de chaque zone
+  const kindMult = (meta.kind === 'free' ? freeMult(zsMain) : meta.kind === 'endless' ? 1 : 0.6) * (z === 'endless' ? B.endlessIncome : ZONES[numericZ - 1].income);
   const g = w.g;
   const income = roomIncome(g, w.pillaged, state.mods);
   sum.gold = Math.round((st.gold * kindMult * (1 + (state.mods.goldFind || 0)) + income.gold) * keep);

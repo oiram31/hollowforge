@@ -24,6 +24,7 @@ const FILES = [
   './src/data/research.js',
   './src/data/rooms.js',
   './src/data/sets.js',
+  './src/data/sprites.js',
   './src/data/texts.js',
   './src/data/traps.js',
   './src/data/zones.js',
@@ -48,12 +49,14 @@ const FILES = [
   './src/main.js',
   './src/render/renderer.js',
   './src/render/scene.js',
+  './src/render/slicer.js',
   './src/render/sprites.js',
   './src/ui/app.js',
   './src/ui/menus.js',
   './src/ui/prep.js',
   './src/ui/raidscreen.js',
   './src/ui/style.css',
+
 
 
   // FILES:END
@@ -75,9 +78,10 @@ self.addEventListener('fetch', (e) => {
   // en local (développement) et pour les planches : réseau d'abord, cache en secours
   if (url.pathname.includes('/assets/sheets/') || location.hostname === 'localhost') {
     e.respondWith(fetch(e.request).then((r) => {
+      if (r.status === 404 && url.pathname.includes('/assets/sheets/')) return new Response(null, { status: 204 });
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
       return r;
-    }).catch(() => caches.match(e.request).then((r) => r || new Response('', { status: 404 }))));
+    }).catch(() => caches.match(e.request).then((r) => r || new Response(null, { status: 204 }))));
     return;
   }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));

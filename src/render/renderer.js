@@ -1,4 +1,6 @@
 // Canvas 2D renderer with placeholder shapes. Static grid is cached in an offscreen canvas.
+import { SPRITES } from './sprites.js';
+const TILE_KIND = { floor: 'floor', rock: 'rock', wall: 'wall', entrance: 'entrance', heart: 'floor', water: 'special', ice: 'special', lava: 'special', roots: 'special' };
 const TILE_COL = { rock: '#2a2620', floor: '#3a4150', wall: '#12141a', entrance: '#6a5a2a', heart: '#5a1020', water: '#1f4a6a', lava: '#8a2a08', ice: '#7ab0d0', roots: '#3a4a2a' };
 
 export function makeRenderer(canvas) {
@@ -20,6 +22,8 @@ function drawStatic(r, g) {
   const x2 = c.getContext('2d');
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     const t = g.cells[y * g.w + x];
+    const sp = SPRITES.get(`tile_${TILE_KIND[t]}_${g.zone || 1}`);
+    if (sp) { x2.drawImage(sp.canvas, x * T, y * T, T, T); continue; }
     x2.fillStyle = TILE_COL[t] || '#f0f'; x2.fillRect(x * T, y * T, T, T);
     x2.strokeStyle = '#0006'; x2.lineWidth = 1; x2.strokeRect(x * T + .5, y * T + .5, T - 1, T - 1);
     if (t === 'rock') { x2.fillStyle = '#ffffff10'; x2.fillRect(x * T + 6, y * T + 6, 6, 4); x2.fillRect(x * T + 18, y * T + 18, 5, 4); }
