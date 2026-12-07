@@ -1,7 +1,7 @@
 // Tous les chiffres d'équilibrage. La simulation (tools/sim.js) règle ces valeurs.
 export const BALANCE = {
   heroGrowth: 1.11,
-  heroCountGrowth: 1.075, heroCountBase: 3.75,     // nombre de héros × par raid d'histoire          // PV et dégâts × par niveau
+  heroCountGrowth: 1.075, heroCountBase: 3,     // nombre de héros × par raid d'histoire          // PV et dégâts × par niveau
   monsterRankGrowth: 1.13,   // par rang de monstre
   trapLevelGrowth: 1.35,     // dégâts par niveau de piège
   championLevelGrowth: 1.09,
