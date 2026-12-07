@@ -30,13 +30,15 @@ export function sliceRGBA(px, w, h, sheet, tol = 90) {
     while (stack.length) {
       const i = stack.pop(), x = i % w, y = (i / w) | 0;
       b.area++; if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
-      for (const j of [i - 1, i + 1, i - w, i + w]) {
-        if (j < 0 || j >= w * h || (j === i - 1 && x === 0) || (j === i + 1 && x === w - 1)) continue;
-        if (mask[j] && label[j] < 0) { label[j] = boxes.length; stack.push(j); }
-      }
+      if (x > 0 && mask[i - 1] && label[i - 1] < 0) { label[i - 1] = boxes.length; stack.push(i - 1); }
+      if (x < w - 1 && mask[i + 1] && label[i + 1] < 0) { label[i + 1] = boxes.length; stack.push(i + 1); }
+      if (y > 0 && mask[i - w] && label[i - w] < 0) { label[i - w] = boxes.length; stack.push(i - w); }
+      if (y < h - 1 && mask[i + w] && label[i + w] < 0) { label[i + w] = boxes.length; stack.push(i + w); }
     }
     boxes.push(b);
   }
+  // poussières de compression (moins de 0,002 % de l'image) : ignorées
+  boxes = boxes.filter((b) => b.area >= Math.max(4, w * h * 0.00002));
   // fusion des miettes (< 2 % de l'aire moyenne) avec la zone la plus proche
   const mean = boxes.reduce((a, b) => a + b.area, 0) / Math.max(1, boxes.length);
   const big = boxes.filter((b) => b.area >= mean * 0.02), small = boxes.filter((b) => b.area < mean * 0.02);
@@ -47,9 +49,9 @@ export function sliceRGBA(px, w, h, sheet, tol = 90) {
   // fusion des boîtes qui se chevauchent
   for (let changed = true; changed;) {
     changed = false;
-    outer: for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    for (let i = 0; i < boxes.length; i++) for (let j = boxes.length - 1; j > i; j--) {
       const a = boxes[i], b = boxes[j];
-      if (a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1) { merge(a, b); boxes.splice(j, 1); changed = true; break outer; }
+      if (a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1) { merge(a, b); boxes.splice(j, 1); changed = true; }
     }
   }
   // tri en lignes puis gauche → droite
@@ -84,10 +86,12 @@ export async function loadSheet(sheet, base = './assets/sheets/', tol = 90) {
   const blob = await resp.blob();
   if (!blob.size) return { sheet, missing: true, cuts: [] };
   const bmp = await createImageBitmap(blob);
-  const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(bmp, 0, 0);
-  const img = x.getImageData(0, 0, bmp.width, bmp.height);
-  const key = `${sheet.file}:${blob.size}`;
+  // travail sur une copie réduite (≤ 512 px) : 4 fois plus rapide, assez fin pour la taille d'affichage
+  const k = Math.min(1, 512 / Math.max(bmp.width, bmp.height)), W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
+  const c = new OffscreenCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = false; x.drawImage(bmp, 0, 0, W, H);
+  const img = x.getImageData(0, 0, W, H);
+  const key = `${sheet.file}:${blob.size}:${W}`;
   let res = await idbGet(key).catch(() => null);
   if (!res) { res = sliceRGBA(img.data, img.width, img.height, sheet, tol); idbPut(key, { boxes: res.boxes, mode: res.mode, error: res.error }).catch(() => {}); }
   else keyMagenta(img.data, img.width, img.height, tol);
