@@ -34,9 +34,9 @@ app.screens.prep = {
     this.tab = 'dig'; this.item = null; this.sel = null; this.preview = null;
     const el = app.mount(h(`<div class="screen clear" style="padding-top:max(40px, env(safe-area-inset-top))">
       <div class="card" style="padding:6px"><div id="res"></div><div class="row dim" style="font-size:.85em"><span id="emp"></span><span id="zname"></span></div></div>
-      <div style="flex:1"></div>
+      <div class="spacer" style="flex:1"></div>
       <div class="card col" style="gap:6px;padding:8px">
-        <div id="info" class="dim" style="min-height:2.4em"></div>
+        <div id="info" class="dim" style="height:3.9em;overflow:hidden;font-size:.85em"></div>
         <div class="row" id="items" style="overflow-x:auto;flex-wrap:nowrap"></div>
         <div class="tabs" id="tabs">${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div>
         <div class="row"><button id="map">Carte</button><button id="forge">Forge</button><select id="body" style="min-height:48px;max-width:30%"></select><button class="primary grow" id="go">Lancer le raid</button></div>

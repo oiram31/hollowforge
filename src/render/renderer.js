@@ -19,7 +19,7 @@ export function makeRenderer(canvas) {
 function drawStatic(r, g) {
   const T = r.tile, c = r.cache || (r.cache = document.createElement('canvas'));
   c.width = g.w * T; c.height = g.h * T;
-  const x2 = c.getContext('2d');
+  const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false;
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     const t = g.cells[y * g.w + x];
     const sp = SPRITES.get(`tile_${TILE_KIND[t]}_${g.zone || 1}`);

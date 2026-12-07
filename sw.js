@@ -1,5 +1,5 @@
 // Service worker : cache d'abord pour le code, réseau d'abord pour assets/sheets/.
-const VERSION = 'hf-v1';
+const VERSION = 'hf-v2';
 const FILES = [
   // FILES:BEGIN (mis à jour par node tools/sw-list.js)
   './',
