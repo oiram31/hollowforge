@@ -11,12 +11,14 @@ export const heroDef = (id) => HEROES.find((h) => h.id === id);
 export function makeGroups(rng, zone, raidIndex, { renown = 0, adapt = {}, levelBonus = 0, story = true } = {}) {
   const z = ZONES[zone - 1];
   const base = zoneLevel(zone, raidIndex) + Math.floor(renown * B.renownLevelBonus) + levelBonus;
-  const nGroups = 1 + Math.floor(raidIndex / 4);
-  const size = Math.min(4, 2 + Math.floor(raidIndex / 3) + (rng.chance(renown * B.renownCountBonus) ? 1 : 0));
+  // nombre total de héros lissé : ×heroCountGrowth par raid, réparti en groupes de 4 au plus
+  const total = Math.round(2 * B.heroCountGrowth ** raidIndex) + (rng.chance(renown * B.renownCountBonus) ? 1 : 0);
+  const nGroups = Math.ceil(total / 4);
   const maxAdapt = Math.max(0, ...Object.values(adapt));
   const groups = [];
   for (let g = 0; g < nGroups; g++) {
     const grp = [];
+    const size = Math.floor(total / nGroups) + (g < total % nGroups ? 1 : 0);
     for (let k = 0; k < size; k++) {
       let cls = rng.pick(z.classes);
       if (z.classes.includes('trapbreaker') && rng.chance(maxAdapt * 1.2)) cls = 'trapbreaker';

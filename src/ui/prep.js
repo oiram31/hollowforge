@@ -6,7 +6,7 @@ import { ROOMS } from '../data/rooms.js';
 import { ZONES } from '../data/zones.js';
 import { TUTORIAL } from '../data/texts.js';
 import { BALANCE as B } from '../data/balance.js';
-import { getGrid, build, sell, isUnlocked, empriseMax, raidKinds, zoneState, availableChampions, lairEmprise } from '../game/progression.js';
+import { priceIn, getGrid, build, sell, isUnlocked, empriseMax, raidKinds, zoneState, availableChampions, lairEmprise } from '../game/progression.js';
 import { empriseUsed, canPlaceRoom, canPlaceTrap, canPlaceLair } from '../game/rooms.js';
 import { digCost, canDig, idx, roomCells } from '../game/grid.js';
 import { computeFlow, heroPath } from '../game/pathfinding.js';
@@ -72,14 +72,14 @@ app.screens.prep = {
     el.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === this.tab));
     const items = el.querySelector('#items');
     let list = [];
-    if (this.tab === 'trap') list = TRAPS.filter((t) => isUnlocked(s, 'trap', t.id)).map((t) => [t.id, `${t.letter} ${t.name}`, `${t.cost} or · ${t.emprise} Emp.`]);
-    if (this.tab === 'lair') list = MONSTERS.filter((m) => isUnlocked(s, 'monster', m.id)).map((m) => [m.id, `${m.letter} ${m.name}`, `${m.lairCost} or · ${lairEmprise} Emp.`]);
-    if (this.tab === 'room') list = ROOMS.filter((r) => r.id !== 'heart' && isUnlocked(s, 'room', r.id)).map((r) => [r.id, r.name, `${r.cost} or · ${r.emprise} Emp.`]);
+    if (this.tab === 'trap') list = TRAPS.filter((t) => isUnlocked(s, 'trap', t.id)).map((t) => [t.id, `${t.letter} ${t.name}`, `${priceIn(this.z, t.cost)} or · ${t.emprise} Emp.`]);
+    if (this.tab === 'lair') list = MONSTERS.filter((m) => isUnlocked(s, 'monster', m.id)).map((m) => [m.id, `${m.letter} ${m.name}`, `${priceIn(this.z, m.lairCost)} or · ${lairEmprise} Emp.`]);
+    if (this.tab === 'room') list = ROOMS.filter((r) => r.id !== 'heart' && isUnlocked(s, 'room', r.id)).map((r) => [r.id, r.name, `${priceIn(this.z, r.cost)} or · ${r.emprise} Emp.`]);
     if (list.length && !this.item) this.item = list[0][0];
     items.innerHTML = list.map(([id, n, c]) => `<button data-i="${id}" class="${id === this.item ? 'on' : ''}" style="white-space:nowrap;font-size:.8em">${esc(n)}<br><span class="dim">${c}</span></button>`).join('');
     items.querySelectorAll('button').forEach((b) => { b.onclick = () => { this.item = b.dataset.i; this.sel = null; this.preview = null; this.refresh(); }; });
     const info = el.querySelector('#info');
-    const desc = this.tab === 'trap' ? TRAPS.find((t) => t.id === this.item)?.desc : this.tab === 'room' ? ROOMS.find((r) => r.id === this.item)?.desc : this.tab === 'lair' ? `Repaire : ${MONSTERS.find((m) => m.id === this.item)?.lairCount} monstres qui gardent les environs.` : this.tab === 'dig' ? `Creuser coûte ${digCost(g, B.digBase, B.digGrowth)} or. Touche une roche voisine d'un couloir.` : 'Touche un objet posé pour le revendre (50 %).';
+    const desc = this.tab === 'trap' ? TRAPS.find((t) => t.id === this.item)?.desc : this.tab === 'room' ? ROOMS.find((r) => r.id === this.item)?.desc : this.tab === 'lair' ? `Repaire : ${MONSTERS.find((m) => m.id === this.item)?.lairCount} monstres qui gardent les environs.` : this.tab === 'dig' ? `Creuser coûte ${priceIn(this.z, digCost(g, B.digBase, B.digGrowth))} or. Touche une roche voisine d'un couloir.` : 'Touche un objet posé pour le revendre (50 %).';
     info.innerHTML = this.sel ? this.selInfo : esc(desc || '');
   },
   tap(e) {

@@ -15,3 +15,7 @@
 - Raids d'histoire : or/débris réduits (×0,6) mais objet garanti, Savoir des étoiles ; raids libres : ressources pleines, −10 % par répétition (min 60 %).
 - Le tutoriel met le raid en pause tant qu'une bulle est affichée.
 - En local (localhost), le service worker prend toujours les fichiers du réseau en premier pour voir les modifications.
+- Les prix du donjon (creuser, poser, améliorer) sont multipliés par `1,11^(10×(zone−1))`, comme la puissance des héros ; or, débris et XP de champion gagnés suivent `1,11^(niveau−1)`.
+- Champions en raid : 1 + 2 par Crypte posée (6 au plus). Le corps de départ peut être n'importe lequel.
+- Nombre de héros d'un raid d'histoire lissé : `2 × 1,12^index`, en groupes de 4 au plus (au lieu de sauts aux raids 5 et 9).
+- Simulation : le combat est remplacé par un modèle de puissance (pièges × exposition, monstres, champions, bonus de possession) contre la puissance des héros ; la probabilité de victoire suit une logistique calibrée sur de vrais raids sans affichage. Le bot creuse des « bosses » en U pour allonger le chemin.

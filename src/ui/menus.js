@@ -188,7 +188,7 @@ app.screens.forge = {
     body.append(h(`<div class="dim">Rangs des monstres du donjon actuel (zone ${typeof this.z === 'number' ? this.z : 'Siège'}). Payé en or.</div>`));
     for (const m of MONSTERS.filter((x) => isUnlocked(s, 'monster', x.id))) {
       const r = zs.monsterRanks[m.id] || 1;
-      const row = h(`<div class="card row"><span class="grow">${esc(m.name)} — rang ${r}/10</span><button ${r >= 10 ? 'disabled' : ''}>${r >= 10 ? 'Max' : rankUpCost(m.id, r) + ' or'}</button></div>`);
+      const row = h(`<div class="card row"><span class="grow">${esc(m.name)} — rang ${r}/10</span><button ${r >= 10 ? 'disabled' : ''}>${r >= 10 ? 'Max' : rankUpCost(m.id, r, zs) + ' or'}</button></div>`);
       row.querySelector('button').onclick = () => this.redraw(upgradeRank(s, zs, m.id));
       body.append(row);
     }
@@ -198,14 +198,14 @@ app.screens.forge = {
     body.append(h('<div class="dim">Niveaux des pièges du donjon actuel. Payé en débris.</div>'));
     for (const t of TRAPS.filter((x) => isUnlocked(s, 'trap', x.id))) {
       const l = zs.trapLevels[t.id] || 1;
-      const row = h(`<div class="card row"><span class="grow">${esc(t.name)} — niv. ${l}/5</span><button ${l >= 5 ? 'disabled' : ''}>${l >= 5 ? 'Max' : trapUpCost(t.id, l) + ' ☠'}</button></div>`);
+      const row = h(`<div class="card row"><span class="grow">${esc(t.name)} — niv. ${l}/5</span><button ${l >= 5 ? 'disabled' : ''}>${l >= 5 ? 'Max' : trapUpCost(t.id, l, zs) + ' ☠'}</button></div>`);
       row.querySelector('button').onclick = () => this.redraw(upgradeTrap(s, zs, t.id));
       body.append(row);
     }
   },
   heart(body, s) {
     const zs = zoneState(s, this.zoneKey());
-    const row = h(`<div class="card row"><span class="grow">Cœur — niveau ${zs.heartLevel}/10<br><span class="dim">+3 Emprise et +0,3 s de résistance par niveau</span></span><button ${zs.heartLevel >= 10 ? 'disabled' : ''}>${zs.heartLevel >= 10 ? 'Max' : heartUpCost(zs.heartLevel) + ' ☠'}</button></div>`);
+    const row = h(`<div class="card row"><span class="grow">Cœur — niveau ${zs.heartLevel}/10<br><span class="dim">+3 Emprise et +0,3 s de résistance par niveau</span></span><button ${zs.heartLevel >= 10 ? 'disabled' : ''}>${zs.heartLevel >= 10 ? 'Max' : heartUpCost(zs.heartLevel, zs) + ' ☠'}</button></div>`);
     row.querySelector('button').onclick = () => this.redraw(upgradeHeart(s, zs));
     body.append(row);
     body.append(h('<div class="dim">Les autres salles se posent depuis la préparation (onglet Salles). Leurs bonus dépendent de leurs voisines.</div>'));

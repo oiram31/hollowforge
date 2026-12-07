@@ -7,6 +7,8 @@ import { RARITIES } from '../data/affixes.js';
 import { makeItem, rollAffix } from './loot.js';
 import { addGrudge, heroName } from './guilds.js';
 
+const zm = (zs) => B.heroGrowth ** (10 * ((zs?.z === 'endless' ? 6 : zs?.z || 1) - 1));
+
 const RANK = ['common', 'magic', 'rare', 'legendary', 'set', 'cursed'];
 const take = (state, uid) => { const k = state.inventory.findIndex((i) => i.uid === uid); return k < 0 ? null : state.inventory.splice(k, 1)[0]; };
 const m = (state, k) => state.mods?.[k] || 0;
@@ -121,27 +123,27 @@ export function unequip(state, ch, slot) {
 export const invSize = (state) => B.inventorySize + (state.mods?.invSize || 0);
 
 // Améliorations du donjon (par zone)
-export const trapUpCost = (id, lvl) => Math.round(TRAPS.find((t) => t.id === id).cost * 0.6 * B.upgradeCostGrowth ** lvl);
-export const rankUpCost = (id, rank) => Math.round(MONSTERS.find((x) => x.id === id).lairCost * 0.6 * B.upgradeCostGrowth ** rank);
-export const heartUpCost = (lvl) => Math.round(150 * B.upgradeCostGrowth ** lvl);
+export const trapUpCost = (id, lvl, zs) => Math.round(zm(zs) * TRAPS.find((t) => t.id === id).cost * 0.6 * B.upgradeCostGrowth ** lvl);
+export const rankUpCost = (id, rank, zs) => Math.round(zm(zs) * MONSTERS.find((x) => x.id === id).lairCost * 0.6 * B.upgradeCostGrowth ** rank);
+export const heartUpCost = (lvl, zs) => Math.round(zm(zs) * 150 * B.upgradeCostGrowth ** lvl);
 
 export function upgradeTrap(state, zs, id) {
   const lvl = zs.trapLevels[id] || 1;
   if (lvl >= 5) return 'Niveau maximum.';
-  const c = trapUpCost(id, lvl);
+  const c = trapUpCost(id, lvl, zs);
   if (state.res.bones < c) return 'Pas assez de débris.';
   state.res.bones -= c; zs.trapLevels[id] = lvl + 1; return null;
 }
 export function upgradeRank(state, zs, id) {
   const r = zs.monsterRanks[id] || 1;
   if (r >= 10) return 'Rang maximum.';
-  const c = rankUpCost(id, r);
+  const c = rankUpCost(id, r, zs);
   if (state.res.gold < c) return 'Pas assez d\'or.';
   state.res.gold -= c; zs.monsterRanks[id] = r + 1; return null;
 }
 export function upgradeHeart(state, zs) {
   if (zs.heartLevel >= 10) return 'Niveau maximum.';
-  const c = heartUpCost(zs.heartLevel);
+  const c = heartUpCost(zs.heartLevel, zs);
   if (state.res.bones < c) return 'Pas assez de débris.';
   state.res.bones -= c; zs.heartLevel++; return null;
 }

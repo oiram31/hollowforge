@@ -37,9 +37,13 @@ export function newGame(seed = (Date.now() % 1e9) | 0) {
 }
 
 export function zoneState(state, z) {
-  if (!state.zones[z]) state.zones[z] = { grid: null, trapLevels: {}, monsterRanks: {}, heartLevel: 1, story: 0, stars: [], renown: 0, adapt: {}, freeStreak: 0, bossBeaten: false, roots: {} };
+  if (!state.zones[z]) state.zones[z] = { z, grid: null, trapLevels: {}, monsterRanks: {}, heartLevel: 1, story: 0, stars: [], renown: 0, adapt: {}, freeStreak: 0, bossBeaten: false, roots: {} };
   return state.zones[z];
 }
+
+// Les prix du donjon suivent la puissance des héros de la zone (sinon tout devient gratuit en zone 5).
+export const zoneCostMult = (z) => B.heroGrowth ** (10 * ((z === 'endless' ? 6 : z) - 1));
+export const priceIn = (z, base) => Math.round(base * zoneCostMult(z));
 
 // ---------- grilles (vivantes en mémoire, sérialisées dans la sauvegarde) ----------
 const live = new WeakMap();
@@ -112,7 +116,7 @@ export const lairEmprise = 4;
 export function build(state, z, kind, id, x, y) {
   const g = getGrid(state, z), zs = zoneState(state, z);
   if (kind === 'dig') {
-    const c = digCost(g, B.digBase, B.digGrowth);
+    const c = priceIn(z, digCost(g, B.digBase, B.digGrowth));
     if (state.res.gold < c) return 'Pas assez d\'or.';
     const wasRoots = g.cells[idx(g, x, y)] === 'roots';
     const err = dig(g, x, y); if (err) return err;
@@ -125,22 +129,25 @@ export function build(state, z, kind, id, x, y) {
     const d = TRAP(id), em = d.emprise * (state.curses?.doubleEmprise ? 2 : 1);
     const err = canPlaceTrap(g, id, x, y); if (err) return err;
     if (used + em > max) return 'Emprise insuffisante.';
-    if (state.res.gold < d.cost) return 'Pas assez d\'or.';
-    state.res.gold -= d.cost; g.traps[idx(g, x, y)] = { id }; refresh(g); return null;
+    const price = priceIn(z, d.cost);
+    if (state.res.gold < price) return 'Pas assez d\'or.';
+    state.res.gold -= price; g.traps[idx(g, x, y)] = { id }; refresh(g); return null;
   }
   if (kind === 'lair') {
     const d = MONSTERS.find((m) => m.id === id);
     const err = canPlaceLair(g, id, x, y); if (err) return err;
     if (used + lairEmprise > max) return 'Emprise insuffisante.';
-    if (state.res.gold < d.lairCost) return 'Pas assez d\'or.';
-    state.res.gold -= d.lairCost; g.lairs[idx(g, x, y)] = { id }; refresh(g); return null;
+    const price = priceIn(z, d.lairCost);
+    if (state.res.gold < price) return 'Pas assez d\'or.';
+    state.res.gold -= price; g.lairs[idx(g, x, y)] = { id }; refresh(g); return null;
   }
   if (kind === 'room') {
     const d = roomDef(id);
     if (used + d.emprise > max) return 'Emprise insuffisante.';
-    if (state.res.gold < d.cost) return 'Pas assez d\'or.';
+    const price = priceIn(z, d.cost);
+    if (state.res.gold < price) return 'Pas assez d\'or.';
     const err = placeRoom(g, id, x, y); if (err) return err;
-    state.res.gold -= d.cost; return null;
+    state.res.gold -= price; return null;
   }
   return 'Action inconnue.';
 }
@@ -148,10 +155,10 @@ export function build(state, z, kind, id, x, y) {
 // Vendre : rend 50 % du prix.
 export function sell(state, z, x, y) {
   const g = getGrid(state, z), i = idx(g, x, y);
-  if (g.traps[i]) { state.res.gold += Math.round(TRAP(g.traps[i].id).cost / 2); delete g.traps[i]; refresh(g); return null; }
-  if (g.lairs[i]) { state.res.gold += Math.round(MONSTERS.find((m) => m.id === g.lairs[i].id).lairCost / 2); delete g.lairs[i]; refresh(g); return null; }
+  if (g.traps[i]) { state.res.gold += Math.round(priceIn(z, TRAP(g.traps[i].id).cost) / 2); delete g.traps[i]; refresh(g); return null; }
+  if (g.lairs[i]) { state.res.gold += Math.round(priceIn(z, MONSTERS.find((m) => m.id === g.lairs[i].id).lairCost) / 2); delete g.lairs[i]; refresh(g); return null; }
   const r = g.rooms.find((o) => roomCells(g, o).includes(i));
-  if (r) { state.res.gold += Math.round(roomDef(r.id).cost / 2); g.rooms = g.rooms.filter((o) => o !== r); refresh(g); return null; }
+  if (r) { state.res.gold += Math.round(priceIn(z, roomDef(r.id).cost) / 2); g.rooms = g.rooms.filter((o) => o !== r); refresh(g); return null; }
   return 'Rien à vendre ici.';
 }
 
@@ -164,6 +171,8 @@ export function championStats(ch) {
 export const availableChampions = (state) => state.champions.filter((c) => !c.broken && !c.captured);
 
 // ---------- raids ----------
+// XP de champion : suit la même courbe que la puissance des héros (le champion converge vers leur niveau)
+export const championXpNeeded = (lvl) => Math.round(B.championXpNeed * B.heroGrowth ** (lvl - 1));
 export const lordXpNeeded = (lvl) => Math.round(100 * B.lordXpGrowth ** (lvl - 1));
 
 export function raidKinds(state, z) {
@@ -212,7 +221,8 @@ export function prepareRaid(state, z, spec, seed = state.seed + state.raidCount 
     const avs = spec.kind === 'retake' ? state.avengers.filter((a) => a.id === spec.avenger) : state.avengers.filter((a) => a.pending && !a.captive).slice(0, 1);
     for (const av of avs) { groups.push(avengerGroup(av, zoneLevel(z, idxR))); meta.avengers.push(av); av.pending = false; }
   }
-  const champions = availableChampions(state).slice(0, 4).map((c) => ({ uid: c.uid, cls: c.cls, level: c.level, name: c.name, legend: c.legend, stats: championStats(c) }));
+  const crypts = grid.rooms.filter((r) => r.id === 'crypt').length;
+  const champions = availableChampions(state).slice(0, Math.min(B.champsBase + B.champsPerCrypt * crypts, 6)).map((c) => ({ uid: c.uid, cls: c.cls, level: c.level, name: c.name, legend: c.legend, stats: championStats(c) }));
   const opts = { grid, groups, zone: z === 'endless' ? 6 : z, tier, seed, trapLevels, monsterRanks, champions, mods: { ...state.mods }, level: state.lord.level, heartLevel: zs.heartLevel, startId: state.startBody, curses };
   if (curses.fragileHeart) opts.heartLevel = -2;
   return { opts, meta };
@@ -303,7 +313,7 @@ export function applyRaid(state, meta, w) {
     if (ch.broken > 0) ch.broken--;
     const xp = (st.champXp[ch.uid] || 0) * (1 + (state.mods.xpBonus || 0));
     ch.xp += xp;
-    while (ch.xp >= 60 * ch.level) { ch.xp -= 60 * ch.level; ch.level++; sum.msgs.push(`${ch.name} passe niveau ${ch.level}.`); }
+    while (ch.xp >= championXpNeeded(ch.level)) { ch.xp -= championXpNeeded(ch.level); ch.level++; sum.msgs.push(`${ch.name} passe niveau ${ch.level}.`); }
     if (st.brokenChampions.includes(ch.uid)) { ch.broken = 1; sum.msgs.push(`${ch.name} est brisé pour 1 raid.`); }
   }
   // Seigneur

@@ -142,11 +142,11 @@ function onDeath(w, u, src, opts) {
       else if (u.avenger) st.uniqueSouls.push({ id: 'avenger', name: u.name, cls: u.def.id, level: u.level, traits: u.traits, guild: u.guild, avengerId: u.avenger });
       else st.souls[u.def.id] = (st.souls[u.def.id] || 0) + 1;
       w.fx.push({ k: 'soul', x: u.x, y: u.y, t: 1 });
-    } else st.bones += Math.round(B.bonesPerTrapKill * (1 + u.level * 0.15));
+    } else st.bones += Math.round(B.bonesPerTrapKill * B.heroGrowth ** (u.level - 1));
     if (u.avenger) st.avengersBeaten.push({ id: u.avenger, finished });
-    st.gold += Math.round(B.goldPerHeroLevel * u.level);
+    st.gold += Math.round(B.goldPerHero * B.heroGrowth ** (u.level - 1));
     st.lordXp += B.lordXpPerKill * (1 + u.level * 0.1);
-    if (src?.uid) st.champXp[src.uid] = (st.champXp[src.uid] || 0) + B.championXpPerKill * u.level;
+    if (src?.uid) st.champXp[src.uid] = (st.champXp[src.uid] || 0) + B.championXpPerKill * B.heroGrowth ** (u.level - 1);
     w.gauge = Math.min(B.gaugeMax, w.gauge + B.gaugeOnKill);
     if (w.mods.resetGaugeOnFinish && finished) w.gauge = B.gaugeMax;
     w.onHeroDeath?.(w, u, finished);
