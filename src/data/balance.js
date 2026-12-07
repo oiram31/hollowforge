@@ -20,7 +20,7 @@ export const BALANCE = {
   // emprise
   empriseBase: 24, empirePerHeartLevel: 3,
   // économie de raid
-  goldPerHero: 12, bonesPerTrapKill: 3, goldStoryBonus: 1.5,
+  goldPerHero: 25, bonesPerTrapKill: 3, goldStoryBonus: 1.5,
   freeRaidDecay: 0.1, freeRaidMin: 0.6,
   defeatGoldLoss: 0.15, defeatLootKeep: 0.5,
   essencePerSoul: 3,

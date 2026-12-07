@@ -21,8 +21,8 @@ h2 { margin:.2em 0; color:var(--soul); font-size:1.2em; }
 .grow { flex:1; }
 .dim { color:var(--dim); font-size:.9em; }
 .res { display:flex; gap:10px; flex-wrap:wrap; font-weight:700; font-size:.95em; }
-.tabs { display:flex; gap:4px; overflow-x:auto; }
-.tabs button { flex:1; padding:4px 6px; font-size:.85em; }
+.tabs { display:flex; gap:4px; flex-wrap:wrap; }
+.tabs button { flex:1 1 30%; padding:4px 6px; font-size:.85em; }
 .bar { height:12px; background:#000; border:2px solid var(--line); border-radius:6px; overflow:hidden; }
 .bar > i { display:block; height:100%; }
 .hud-top { position:absolute; top:max(40px, env(safe-area-inset-top)); left:8px; right:8px; display:flex; flex-direction:column; gap:4px; pointer-events:none; text-shadow:0 0 4px #000; font-weight:700; }

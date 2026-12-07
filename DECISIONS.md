@@ -26,3 +26,7 @@
 - Direction artistique changée à la demande : pixel art 2D stylisé (16 bits, vue de dessus), au lieu de la vue en trois quarts. Les images sont affichées sans lissage pour garder les pixels nets ; prompts réécrits dans docs/IMAGES.md.
 - Service worker en « réseau d'abord » pour tout (cache seulement hors ligne) et prise de contrôle immédiate (skipWaiting) : un téléphone reçoit toujours la dernière version dès qu'il a du réseau. Le plan demandait « cache d'abord » pour le code, mais cela bloquait les mises à jour sur téléphone.
 - Numéro de version dans src/version.js, affiché en bas à gauche (titre, carte, préparation) ; tools/sw-list.js le recopie dans le nom du cache.
+- Animations : une planche par personnage (4×4 : marche bas, marche haut, marche côté retournée pour la gauche, attaque de côté). Les planches de champions sont facultatives (repli sur la planche du héros). Prompts générés par tools/make-prompts.js.
+- Tutoriel : chaque bulle n'est montrée qu'une fois (mémorisé dans la sauvegarde).
+- Outil Reboucher : remet de la roche sur un couloir vide (5 or × palier de zone), refusé s'il bloquerait le dernier chemin.
+- Revenus relevés provisoirement (25 or par héros, zone 1 ×1, raids d'histoire ×0,8, 400 or au départ) : la partie était trop pauvre ; l'équilibrage complet (étape 10) reste à finir.

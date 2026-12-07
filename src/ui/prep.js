@@ -8,19 +8,22 @@ import { TUTORIAL } from '../data/texts.js';
 import { BALANCE as B } from '../data/balance.js';
 import { priceIn, getGrid, build, sell, isUnlocked, empriseMax, raidKinds, zoneState, availableChampions, lairEmprise } from '../game/progression.js';
 import { empriseUsed, canPlaceRoom, canPlaceTrap, canPlaceLair } from '../game/rooms.js';
-import { digCost, canDig, idx, roomCells } from '../game/grid.js';
+import { digCost, canDig, idx, roomCells, wouldBlock } from '../game/grid.js';
 import { computeFlow, heroPath } from '../game/pathfinding.js';
 import { fitGrid, drawGrid } from '../render/renderer.js';
 import { drawObjects, drawPath } from '../render/scene.js';
 import { audio } from '../core/audio.js';
 
-const TABS = [['dig', 'Creuser'], ['trap', 'Pièges'], ['lair', 'Repaires'], ['room', 'Salles'], ['sell', 'Vendre']];
+const TABS = [['dig', 'Creuser'], ['fill', 'Reboucher'], ['trap', 'Pièges'], ['lair', 'Repaires'], ['room', 'Salles'], ['sell', 'Vendre']];
 
 export function tutorialTip(where) {
   const s = app.state;
   if (s.tutorial >= TUTORIAL.length || s.zone !== 1) return;
   const lines = TUTORIAL[s.tutorial].filter(([w]) => w === where).map(([, t]) => t);
-  if (!lines.length) return;
+  const key = s.tutorial + where;
+  s.tutoSeen = s.tutoSeen || {};
+  if (!lines.length || s.tutoSeen[key]) return;
+  s.tutoSeen[key] = true;
   const el = app.mount(h(`<div class="tip" style="top:30%"><div>${lines.map(esc).join('<br><br>')}</div><div class="row" style="margin-top:8px"><button id="ok">OK</button><button id="skip">Passer le tutoriel</button></div></div>`));
   el.querySelector('#ok').onclick = () => el.remove();
   el.querySelector('#skip').onclick = () => { s.tutorial = 99; el.remove(); };
@@ -79,7 +82,7 @@ app.screens.prep = {
     items.innerHTML = list.map(([id, n, c]) => `<button data-i="${id}" class="${id === this.item ? 'on' : ''}" style="white-space:nowrap;font-size:.8em">${esc(n)}<br><span class="dim">${c}</span></button>`).join('');
     items.querySelectorAll('button').forEach((b) => { b.onclick = () => { this.item = b.dataset.i; this.sel = null; this.preview = null; this.refresh(); }; });
     const info = el.querySelector('#info');
-    const desc = this.tab === 'trap' ? TRAPS.find((t) => t.id === this.item)?.desc : this.tab === 'room' ? ROOMS.find((r) => r.id === this.item)?.desc : this.tab === 'lair' ? `Repaire : ${MONSTERS.find((m) => m.id === this.item)?.lairCount} monstres qui gardent les environs.` : this.tab === 'dig' ? `Creuser coûte ${priceIn(this.z, digCost(g, B.digBase, B.digGrowth))} or. Touche une roche voisine d'un couloir.` : 'Touche un objet posé pour le revendre (50 %).';
+    const desc = this.tab === 'trap' ? TRAPS.find((t) => t.id === this.item)?.desc : this.tab === 'room' ? ROOMS.find((r) => r.id === this.item)?.desc : this.tab === 'lair' ? `Repaire : ${MONSTERS.find((m) => m.id === this.item)?.lairCount} monstres qui gardent les environs.` : this.tab === 'dig' ? `Creuser coûte ${priceIn(this.z, digCost(g, B.digBase, B.digGrowth))} or. Touche une roche voisine d'un couloir.` : this.tab === 'fill' ? `Reboucher coûte ${priceIn(this.z, 5)} or : remet de la terre sur un couloir vide pour forcer les héros à faire un détour.` : 'Touche un objet posé pour le revendre (50 %).';
     info.innerHTML = this.sel ? this.selInfo : esc(desc || '');
   },
   tap(e) {
@@ -96,6 +99,7 @@ app.screens.prep = {
     this.sel = i;
     let err = null, cells = [];
     if (this.tab === 'dig') { err = canDig(g, x, y); cells = []; }
+    else if (this.tab === 'fill') { err = g.cells[i] !== 'floor' ? 'Seul un couloir vide peut être rebouché.' : g.traps[i] || g.lairs[i] ? 'Retire (vends) d\'abord ce qui est posé ici.' : wouldBlock(g, [i]) ? 'Impossible : cela bloquerait le dernier chemin vers le Cœur.' : null; cells = err ? [] : [i]; }
     else if (this.tab === 'trap') err = canPlaceTrap(g, this.item, x, y);
     else if (this.tab === 'lair') err = canPlaceLair(g, this.item, x, y);
     else if (this.tab === 'room') { const res = canPlaceRoom(g, this.item, x, y); if (typeof res === 'string') err = res; else cells = res.cells; }

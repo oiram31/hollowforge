@@ -6,7 +6,7 @@ import { ROOMS } from '../data/rooms.js';
 import { HEROES } from '../data/heroes.js';
 import { ZONES, STORY_RAIDS, GUILD_RAIDS, BOSS_RAID, zoneLevel } from '../data/zones.js';
 import { makeRng } from '../core/rng.js';
-import { refresh, idx, dig, digCost, wouldBlock, roomCells } from './grid.js';
+import { refresh, idx, dig, digCost, wouldBlock, roomCells, fillRock } from './grid.js';
 import { zoneGrid } from './zones.js';
 import { makeGroups } from './heroes.js';
 import { empriseUsed, shrineBonus, canPlaceTrap, canPlaceLair, placeRoom, roomIncome, roomDef } from './rooms.js';
@@ -20,7 +20,7 @@ import { endlessGroups, weeklyChallenge, markMods, weeklyScore } from './endless
 export function newGame(seed = (Date.now() % 1e9) | 0) {
   const state = {
     version: 2, seed, raidCount: 0, playMinutes: 0,
-    res: { gold: 250, bones: 60, essence: 15, shards: 0, research: 0, abyss: 0, souls: {}, uniqueSouls: [] },
+    res: { gold: 400, bones: 80, essence: 15, shards: 0, research: 0, abyss: 0, souls: {}, uniqueSouls: [] },
     lord: { level: 1, xp: 0 }, zone: 1, maxZone: 1, zones: {}, champions: [], inventory: [], research: {},
     guilds: newGuilds(), avengers: [], codex: { heroes: {}, monsters: {}, traps: {}, legendaries: {}, avengers: {} },
     endless: { unlocked: false, tier: 1, best: 0, marks: {}, weeklyBest: {} },
@@ -115,6 +115,12 @@ const TRAP = (id) => TRAPS.find((t) => t.id === id);
 export const lairEmprise = 4;
 export function build(state, z, kind, id, x, y) {
   const g = getGrid(state, z), zs = zoneState(state, z);
+  if (kind === 'fill') {
+    const c = priceIn(z, 5);
+    if (state.res.gold < c) return 'Pas assez d\'or.';
+    const err = fillRock(g, x, y); if (err) return err;
+    state.res.gold -= c; return null;
+  }
   if (kind === 'dig') {
     const c = priceIn(z, digCost(g, B.digBase, B.digGrowth));
     if (state.res.gold < c) return 'Pas assez d\'or.';
@@ -261,7 +267,7 @@ export function applyRaid(state, meta, w) {
   }
   const keep = win ? 1 : B.defeatLootKeep;
   // income : réglage par zone (données) qui fixe la durée de chaque zone
-  const kindMult = (meta.kind === 'free' ? freeMult(zsMain) : meta.kind === 'endless' ? 1 : 0.6) * (z === 'endless' ? B.endlessIncome : ZONES[numericZ - 1].income);
+  const kindMult = (meta.kind === 'free' ? freeMult(zsMain) : meta.kind === 'endless' ? 1 : 0.8) * (z === 'endless' ? B.endlessIncome : ZONES[numericZ - 1].income);
   const g = w.g;
   const income = roomIncome(g, w.pillaged, state.mods);
   sum.gold = Math.round((st.gold * kindMult * (1 + (state.mods.goldFind || 0)) + income.gold) * keep);

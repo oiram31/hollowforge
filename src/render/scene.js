@@ -3,7 +3,7 @@ import { drawGrid, circle, label } from './renderer.js';
 import { TRAPS } from '../data/traps.js';
 import { MONSTERS } from '../data/monsters.js';
 import { roomDef } from '../game/rooms.js';
-import { sprite } from './sprites.js';
+import { sprite, SPRITES } from './sprites.js';
 
 const TRAPCOL = { spikes: '#c0c0c0', pendulum: '#d0d0e0', pit: '#000', flame: '#ff8a2a', gas: '#7fd34a', frost: '#7ad0ff', crusher: '#8a8a8a', arrow: '#c8a060', soulbind: '#3cdce6', mirrorfog: '#b65cff', magma: '#ff5020', abyss: '#a020ff' };
 const ROOMCOL = { crypt: '#3a2a4a', ossuary: '#5a5040', altar: '#1a4a5a', treasury: '#6a5010', lair_pit: '#3a1a1a', library: '#2a2a5a', shrine: '#4a1a5a' };
@@ -71,8 +71,15 @@ export function drawWorld(r, w, alpha) {
     const y = y0 - (moving ? Math.abs(Math.sin(now * 12 + u.id)) * T * 0.06 : 0);
     const rad = u.r * T * (u.swing > 0 ? 1.15 : 1);
     const ring = u.id === w.possessedId ? '#3cdce6' : u.team === 1 ? '#e5483b' : u.kind === 'champion' ? '#a66cff' : '#4ad46a';
-    const name = u.kind === 'champion' ? 'champion_' + u.def.id : u.team === 1 ? (u.boss ? 'boss_' + u.boss.id : 'hero_' + u.def.id) : 'monster_' + u.def.id;
-    if (!sprite(ctx, name, x, y, rad * 2.6, u.flash > 0, u.faceX < 0)) drawBody(ctx, u.def, x, y, rad, ring, u.flash, u.kind === 'champion' ? '#8090a8' : u.tint);
+    const base = u.kind === 'champion' ? 'champion_' + u.def.id : u.team === 1 ? (u.boss ? 'boss_' + u.boss.id : u.avenger ? 'boss_avenger' : 'hero_' + u.def.id) : 'monster_' + u.def.id;
+    // animation : marche bas / haut / côté (retourné pour la gauche), attaque de côté
+    const side = Math.abs(u.faceX) > Math.abs(u.faceY);
+    const row = u.swing > 0 ? 'attack' : side ? 'side' : u.faceY < 0 ? 'up' : 'down';
+    const frame = u.swing > 0 ? Math.min(3, Math.floor((0.25 - u.swing) / 0.0625)) : moving ? Math.floor(now * 8 + u.id) % 4 : 0;
+    const flip = (side || row === 'attack') && u.faceX < 0;
+    let name = `${base}_${row}_${frame}`;
+    if (!SPRITES.has(name) && u.kind === 'champion') name = `hero_${u.def.id}_${row}_${frame}`;
+    if (!sprite(ctx, name, x, y, rad * 2.6, u.flash > 0, flip)) drawBody(ctx, u.def, x, y, rad, ring, u.flash, u.kind === 'champion' ? '#8090a8' : u.tint);
     else { ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + rad, rad, rad * 0.4, 0, 0, 7); ctx.stroke(); }
     if (u.boss || u.avenger) label(ctx, u.boss ? u.boss.name.split(',')[0] : u.name, x, y - rad - 14, 11, '#ffd84a');
     // barre de vie

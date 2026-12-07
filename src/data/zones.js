@@ -1,6 +1,6 @@
 // 6 zones. Raids d'histoire : 12 par zone ; index 4 et 8 = raids de guilde, 11 = boss.
 export const ZONES = [
-  { id: 1, name: 'La Crypte oubliée', income: 0.7, terrain: null, w: 11, h: 19, classes: ['warrior', 'archer', 'cleric', 'paladin'],
+  { id: 1, name: 'La Crypte oubliée', income: 1, terrain: null, w: 11, h: 19, classes: ['warrior', 'archer', 'cleric', 'paladin'],
     boss: { id: 'aldric', name: 'Sire Aldric, le Premier Paladin', cls: 'paladin', hp: 14, dmg: 2.2, attacks: ['slam', 'smite', 'consecrate'] } },
   { id: 2, name: 'Les Mines englouties', income: 0.2625, terrain: 'water', w: 11, h: 19, classes: ['warrior', 'archer', 'cleric', 'paladin', 'rogue', 'trapbreaker'],
     boss: { id: 'mara', name: 'Mara la Rapace', cls: 'rogue', hp: 15, dmg: 2.4, attacks: ['blades', 'dash', 'smoke'] } },
