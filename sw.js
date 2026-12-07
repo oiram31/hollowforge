@@ -1,5 +1,5 @@
-// Service worker : cache d'abord pour le code, réseau d'abord pour assets/sheets/.
-const VERSION = 'hf-v2';
+// Service worker : réseau d'abord (toujours la dernière version), cache en secours hors ligne ; prend la main dès l'installation.
+const VERSION = 'hf-1.1.0';
 const FILES = [
   // FILES:BEGIN (mis à jour par node tools/sw-list.js)
   './',
@@ -56,14 +56,12 @@ const FILES = [
   './src/ui/prep.js',
   './src/ui/raidscreen.js',
   './src/ui/style.css',
-
-
-
+  './src/version.js',
   // FILES:END
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -75,14 +73,13 @@ self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.ski
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // en local (développement) et pour les planches : réseau d'abord, cache en secours
-  if (url.pathname.includes('/assets/sheets/') || location.hostname === 'localhost') {
+  // réseau d'abord (toujours la dernière version en ligne), cache en secours hors ligne
+  {
     e.respondWith(fetch(e.request).then((r) => {
       if (r.status === 404 && url.pathname.includes('/assets/sheets/')) return new Response(null, { status: 204 });
-      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+      if (!r.ok && !url.pathname.includes('/assets/sheets/')) return caches.match(e.request, { ignoreSearch: true }).then((c) => c || r);
+      if (r.ok && !url.search) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
       return r;
-    }).catch(() => caches.match(e.request).then((r) => r || new Response(null, { status: 204 }))));
-    return;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || new Response(null, { status: url.pathname.includes('/assets/sheets/') ? 204 : 503 }))));
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
 });

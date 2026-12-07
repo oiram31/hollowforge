@@ -19,7 +19,8 @@ export function gameFiles() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const sw = path.join(root, 'sw.js');
   const list = gameFiles().map((f) => `  '${f}',`).join('\n');
-  const txt = fs.readFileSync(sw, 'utf8').replace(/(\/\/ FILES:BEGIN.*\n)[\s\S]*?(\s*\/\/ FILES:END)/, `$1${list}\n$2`.replace('\n\n', '\n'));
+  const ver = fs.readFileSync(path.join(root, 'src/version.js'), 'utf8').match(/'([\d.]+)'/)[1];
+  const txt = fs.readFileSync(sw, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = 'hf-${ver}';`).replace(/(\/\/ FILES:BEGIN.*\n)[\s\S]*?\/\/ FILES:END/, `$1${list}\n  // FILES:END`);
   fs.writeFileSync(sw, txt);
   console.log('sw.js : ' + gameFiles().length + ' fichiers');
 }

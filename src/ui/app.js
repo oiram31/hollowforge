@@ -4,6 +4,7 @@ import { newGame, serializeGrids, computeMods } from '../game/progression.js';
 import { CREDITS } from '../data/texts.js';
 import { audio } from '../core/audio.js';
 import { fmt } from '../core/util.js';
+import { APP_VERSION } from '../version.js';
 
 const ui = () => document.getElementById('ui');
 export const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -37,6 +38,7 @@ export const app = {
   save() { if (this.state) try { writeSave(localStorage, serializeGrids(this.state)); } catch (e) { console.warn('sauvegarde impossible', e); } },
   load() { const s = readSave(localStorage); if (s) { this.state = s; computeMods(s); applyOptions(s.options); } return !!s; },
   mount(el) { ui().append(el); return el; },
+  version: () => `<div class="version">v${APP_VERSION}</div>`,
 };
 
 export function applyOptions(o) {
@@ -56,7 +58,7 @@ app.screens.title = {
       <div class="col" style="margin:auto 24px">
         ${has ? '<button class="primary" id="cont">Continuer</button>' : ''}
         <button id="new" class="${has ? '' : 'primary'}">Nouvelle partie</button>
-        <button id="opt">Options</button><button id="cred">Crédits</button></div></div>`));
+        <button id="opt">Options</button><button id="cred">Crédits</button></div>${app.version()}</div>`));
     el.querySelector('#cont')?.addEventListener('click', () => { app.load(); app.go('map'); });
     el.querySelector('#new').onclick = () => {
       if (has && !confirm('Effacer la partie en cours et recommencer ?')) return;

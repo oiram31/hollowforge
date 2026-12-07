@@ -36,7 +36,7 @@ app.screens.map = {
       <div class="row"><button id="forge">Forge</button><button id="inv">Inventaire</button><button id="gri">Grimoire</button><button id="codex">Codex</button><button id="opt">Options</button></div>
       ${s.endless.unlocked ? '<button class="primary" id="endless">Le Siège éternel</button>' : ''}
       ${s.avengers.length ? `<div class="card"><b style="color:#e5483b">Vengeurs</b>${s.avengers.map((a) => `<div class="dim">${esc(a.name)} (${esc(GUILDS.find((g) => g.id === a.guild).name)}) — ${a.traits.map((t) => esc(TRAITS.find((x) => x.id === t).name)).join(', ')}${a.captive ? ' — détient un champion !' : a.pending ? ' — viendra au prochain raid' : ''}</div>`).join('')}</div>` : ''}
-      ${zones}<button id="title">Écran titre</button></div>`));
+      ${zones}<button id="title">Écran titre</button>${app.version()}</div>`));
     el.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => app.go('prep', { zone: +b.dataset.z, spec: JSON.parse(b.dataset.k) }); });
     el.querySelector('#forge').onclick = () => app.go('forge', { back: 'map' });
     el.querySelector('#inv').onclick = () => app.go('forge', { back: 'map', tab: 'items' });

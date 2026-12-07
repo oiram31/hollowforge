@@ -39,7 +39,7 @@ app.screens.prep = {
         <div id="info" class="dim" style="height:3.9em;overflow:hidden;font-size:.85em"></div>
         <div class="row" id="items" style="overflow-x:auto;flex-wrap:nowrap"></div>
         <div class="tabs" id="tabs">${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div>
-        <div class="row"><button id="map">Carte</button><button id="forge">Forge</button><select id="body" style="min-height:48px;max-width:30%"></select><button class="primary grow" id="go">Lancer le raid</button></div>
+        <div class="row"><button id="map">Carte</button><button id="forge">Forge</button><select id="body" style="min-height:48px;max-width:30%"></select><button class="primary grow" id="go">Lancer le raid</button></div><div class="dim" style="font-size:11px">${app.version().replace(/<[^>]+>/g, '')}</div>
       </div></div>`));
     this.el = el;
     el.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { this.tab = b.dataset.t; this.item = null; this.sel = null; this.preview = null; this.refresh(); }; });
