@@ -11,6 +11,9 @@ import { castSpell, triggerTrap, SPELLS } from '../game/lordspells.js';
 import { prepareRaid, applyRaid, lootHook } from '../game/progression.js';
 import { rarityOf } from '../game/loot.js';
 import { drawWorld } from '../render/scene.js';
+import { ico, itemIco } from '../render/sprites.js';
+const SKILL_ICO = { strike: 'icon_slash', dash: 'icon_slash', bolt: 'icon_fireball', aoe: 'icon_fireball', shield: 'icon_shield', heal: 'icon_soul', buff: 'icon_soul', fear: 'icon_possess', taunt: 'icon_possess', web: 'icon_possess', summon: 'icon_bones', disarm: 'icon_shield' };
+const SPELL_ICO = { shadowbolt: 'icon_lightning', bonewall: 'icon_bones', horde: 'icon_malice' };
 import { gestures, placeView } from './gestures.js';
 
 const FX_SOUND = { dmg: 'hit', trap: 'trap', soul: 'soul', bolt: 'spell', ring: null };
@@ -52,14 +55,14 @@ app.screens.raid = {
     this.el.querySelector('#leave').textContent = lord ? 'Posséder' : 'Quitter le corps';
     if (lord) {
       for (const sp of SPELLS) {
-        const b = h(`<button data-s="${sp.id}">${esc(sp.name)}<br><span class="dim">${B.spells[sp.id].cost} Malv.</span></button>`);
+        const b = h(`<button data-s="${sp.id}">${ico(SPELL_ICO[sp.id], '', 'ico-btn')}${esc(sp.name)}<br><span class="dim">${B.spells[sp.id].cost} Malv.</span></button>`);
         b.onclick = () => { this.spell = this.spell === sp.id ? null : sp.id; act.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.s === this.spell)); if (this.spell) toast('Touche le donjon pour lancer le sort.'); };
         act.append(b);
       }
     } else {
       const u = possessed(this.w);
-      for (const [a, n] of [['skill1', u.skills[0]?.name || 'Comp. 1'], ['skill2', u.skills[1]?.name || 'Comp. 2'], ['dodge', 'Esquive'], ['attack', 'Attaque']]) {
-        const b = h(`<button style="${a === 'attack' ? 'border-color:#ff8a2a' : ''}">${esc(n)}</button>`);
+      for (const [a, n, ic] of [['skill1', u.skills[0]?.name || 'Comp. 1', SKILL_ICO[u.skills[0]?.type]], ['skill2', u.skills[1]?.name || 'Comp. 2', SKILL_ICO[u.skills[1]?.type]], ['dodge', 'Esquive', 'icon_dodge'], ['attack', 'Attaque', 'icon_slash']]) {
+        const b = h(`<button style="${a === 'attack' ? 'border-color:#ff8a2a' : ''}">${ico(ic, '', 'ico-btn')}${esc(n)}</button>`);
         bindButton(b, a); act.append(b);
       }
     }
@@ -141,7 +144,7 @@ app.screens.bilan = {
       `<div class="card">Or +${sum.gold} · Débris +${sum.bones}${sum.research ? ' · Savoir +' + sum.research : ''}${sum.essence ? ' · Essence +' + sum.essence : ''}</div>`,
       souls ? `<div class="card" style="color:#3cdce6">Âmes pures : ${esc(souls)}</div>` : '',
       ...sum.uniqueSouls.map((u) => `<div class="card" style="color:#ff8a2a">Âme unique : ${esc(u.name)}</div>`),
-      sum.loot.length ? `<div class="card"><b>Butin</b><div class="grid-inv">${sum.loot.map((it) => `<div class="item rar-${it.rarity}">${esc(it.name)}<br><span class="dim">niv. ${it.ilvl}</span></div>`).join('')}</div></div>` : '',
+      sum.loot.length ? `<div class="card"><b>Butin</b><div class="grid-inv">${sum.loot.map((it) => `<div class="item rar-${it.rarity}">${itemIco(it)}${esc(it.name)}<br><span class="dim">niv. ${it.ilvl}</span></div>`).join('')}</div></div>` : '',
       ...sum.unlocks.map((u) => `<div class="card" style="color:#ffd84a">Débloqué : ${esc(u)}</div>`),
       sum.lordLevel ? `<div class="card" style="color:#b65cff">Seigneur niveau ${sum.lordLevel} !</div>` : '',
       ...sum.msgs.map((m) => `<div class="card dim">${esc(m)}</div>`),

@@ -5,6 +5,7 @@ import { CREDITS } from '../data/texts.js';
 import { audio } from '../core/audio.js';
 import { fmt } from '../core/util.js';
 import { APP_VERSION } from '../version.js';
+import { ico } from '../render/sprites.js';
 
 const ui = () => document.getElementById('ui');
 export const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -48,7 +49,7 @@ export function applyOptions(o) {
 
 export function resBar(s) {
   const souls = Object.values(s.res.souls).reduce((a, b) => a + b, 0) + s.res.uniqueSouls.length;
-  return `<div class="res"><span style="color:#ffd84a">● ${fmt(s.res.gold)} or</span><span style="color:#d8d0b0">☠ ${fmt(s.res.bones)}</span><span style="color:#3cdce6">◆ ${souls} âmes</span><span style="color:#b65cff">⚗ ${fmt(s.res.essence)}</span><span style="color:#5a8cff">✧ ${fmt(s.res.shards)}</span><span style="color:#7fd34a">📖 ${fmt(s.res.research)}</span>${s.res.abyss ? `<span style="color:#a020ff">✶ ${s.res.abyss}</span>` : ''}</div>`;
+  return `<div class="res"><span style="color:#ffd84a">${ico('icon_gold', '●')} ${fmt(s.res.gold)}</span><span style="color:#d8d0b0">${ico('icon_bones', '☠')} ${fmt(s.res.bones)}</span><span style="color:#3cdce6">${ico('icon_soul', '◆')} ${souls}</span><span style="color:#b65cff">${ico('icon_essence', '⚗')} ${fmt(s.res.essence)}</span><span style="color:#5a8cff">${ico('icon_shards', '✧')} ${fmt(s.res.shards)}</span><span style="color:#7fd34a">${ico('icon_research', '📖')} ${fmt(s.res.research)}</span>${s.res.abyss ? `<span style="color:#a020ff">${ico('icon_abyss', '✶')} ${s.res.abyss}</span>` : ''}</div>`;
 }
 
 app.screens.title = {

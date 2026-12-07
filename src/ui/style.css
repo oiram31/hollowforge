@@ -40,6 +40,10 @@ h2 { margin:.2em 0; color:var(--soul); font-size:1.2em; }
 .skin-button button { border-style: solid; border-color: transparent; border-width: 7px 6px; padding: 2px 6px; border-image: var(--img-button) 26% 6.5% fill stretch; background: none; border-radius: 0; }
 .skin-button button.on, .skin-button button.primary { filter: brightness(1.35) drop-shadow(0 0 4px #ff8a2a88); }
 .skin-logo .title h1 { color: transparent; text-shadow: none; background: var(--img-logo) center / contain no-repeat; height: 24vh; }
+.ico { width:1.3em; height:1.3em; vertical-align:middle; object-fit:contain; image-rendering:pixelated; }
+.ico-item { display:block; width:40px; height:40px; margin:0 auto 2px; object-fit:contain; image-rendering:pixelated; }
+.ico-btn { display:block; width:22px; height:22px; margin:0 auto; object-fit:contain; image-rendering:pixelated; }
+.tip .ico-item { display:inline-block; vertical-align:middle; margin:0 6px 0 0; }
 .version { position:fixed; left:8px; bottom:calc(6px + env(safe-area-inset-bottom)); font-size:12px; color:var(--dim); pointer-events:none; }
 #loading { position:fixed; inset:0; z-index:20; background:#05060a url(../../assets/sheets/ui_loading.png) center top / cover no-repeat; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:0 10% calc(40px + env(safe-area-inset-bottom)); gap:10px; transition:opacity .5s; }
 #loading.done { opacity:0; pointer-events:none; }
@@ -50,4 +54,4 @@ h2 { margin:.2em 0; color:var(--soul); font-size:1.2em; }
 #toast { position:fixed; left:50%; bottom:40%; transform:translateX(-50%); background:#000c; border:2px solid var(--ember); padding:8px 14px; border-radius:10px; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90%; text-align:center; z-index:9; }
 #toast.show { opacity:1; }
 .banner { position:fixed; top:env(safe-area-inset-top); left:0; right:0; background:var(--soul); color:#000; text-align:center; padding:12px; font-weight:700; z-index:10; cursor:pointer; }
-.tip { position:absolute; left:10px; right:10px; background:#000d; border:2px solid var(--soul); border-radius:10px; padding:10px; z-index:5; }
+.tip { position:absolute; left:10px; right:10px; background:#0b0e16f7; border:2px solid var(--soul); border-radius:10px; padding:10px; z-index:5; }

@@ -14,6 +14,7 @@ import { buyResearch, canResearch } from '../game/research.js';
 import { itemLines, itemScore } from '../game/loot.js';
 import { MARK_STATS, markBonus, spendMark, tierCurses, weekNumber } from '../game/endless.js';
 import { makeRng } from '../core/rng.js';
+import { itemIco } from '../render/sprites.js';
 import { audio } from '../core/audio.js';
 
 const nav = (back) => `<div class="row"><button id="back">← Retour</button><span class="grow"></span></div>`;
@@ -136,7 +137,7 @@ app.screens.forge = {
       const st = championStats(ch), def = HEROES.find((x) => x.id === ch.cls);
       const card = h(`<div class="card col"><div class="row"><b class="grow" style="color:#a66cff">${esc(ch.name)}${ch.legend ? ' ★' : ''}</b><span>${esc(def.name)} niv. ${ch.level}</span></div>
         <div class="dim">${ch.captured ? 'CAPTURÉ — lance un raid de reprise' : ch.broken ? 'Brisé (1 raid)' : 'Prêt'} · PV +${Math.round(st.hp * 100)} % · Dégâts +${Math.round(st.dmg * 100)} % · Armure +${Math.round(st.armor)}</div>
-        <div class="row">${SLOTS.map((sl) => `<button data-slot="${sl}" style="font-size:.75em;flex:1" class="${ch.items[sl] ? 'rar-' + ch.items[sl].rarity : 'dim'}">${SLOT_NAMES[sl]}<br>${ch.items[sl] ? esc(ch.items[sl].name) : '—'}</button>`).join('')}</div>
+        <div class="row">${SLOTS.map((sl) => `<button data-slot="${sl}" style="font-size:.75em;flex:1" class="${ch.items[sl] ? 'rar-' + ch.items[sl].rarity : 'dim'}">${ch.items[sl] ? itemIco(ch.items[sl]) : ''}${SLOT_NAMES[sl]}<br>${ch.items[sl] ? esc(ch.items[sl].name) : '—'}</button>`).join('')}</div>
         <div class="row">${TALENTS.map((t) => `<button data-t="${t.id}" style="font-size:.75em;flex:1" class="${ch.talents.includes(t.id) ? 'on' : ''}">${esc(t.name)}<br><span class="dim">${esc(t.desc)}</span></button>`).join('')}</div>
         <div class="dim">Talent suivant : ${talentCost(ch).soul} âme(s) ${esc(def.name)} + ${talentCost(ch).essence} ⚗</div></div>`);
       card.querySelectorAll('[data-slot]').forEach((b) => { b.onclick = () => { const sl = b.dataset.slot; if (ch.items[sl]) return this.redraw(unequip(s, ch, sl), 'Objet retiré.'); this.pickItem(ch, sl); }; });
@@ -149,7 +150,7 @@ app.screens.forge = {
     const list = s.inventory.filter((i) => i.slot === slot).sort((a, b) => itemScore(b) - itemScore(a));
     if (!list.length) return toast('Aucun objet de ce type dans l\'inventaire.');
     const cur = itemScore(ch.items[slot]);
-    const el = app.mount(h(`<div class="tip" style="top:15%;max-height:70%;overflow:auto"><b>${SLOT_NAMES[slot]} pour ${esc(ch.name)}</b>${list.map((i) => `<div class="item rar-${i.rarity}" data-u="${i.uid}" style="margin-top:6px">${esc(i.name)} (niv. ${i.ilvl}) <span style="color:${itemScore(i) >= cur ? '#7fd34a' : '#e5483b'}">${itemScore(i) >= cur ? '▲' : '▼'}</span><br><span class="dim">${itemLines(i).map(esc).join(' · ')}</span></div>`).join('')}<button id="x" style="margin-top:8px">Annuler</button></div>`));
+    const el = app.mount(h(`<div class="tip" style="top:15%;max-height:70%;overflow:auto"><b>${SLOT_NAMES[slot]} pour ${esc(ch.name)}</b>${list.map((i) => `<div class="item rar-${i.rarity}" data-u="${i.uid}" style="margin-top:6px">${itemIco(i)}${esc(i.name)} (niv. ${i.ilvl}) <span style="color:${itemScore(i) >= cur ? '#7fd34a' : '#e5483b'}">${itemScore(i) >= cur ? '▲' : '▼'}</span><br><span class="dim">${itemLines(i).map(esc).join(' · ')}</span></div>`).join('')}<button id="x" style="margin-top:8px">Annuler</button></div>`));
     el.querySelectorAll('[data-u]').forEach((d) => { d.onclick = () => { el.remove(); this.redraw(equip(s, ch, d.dataset.u), 'Équipé.'); }; });
     el.querySelector('#x').onclick = () => el.remove();
   },
@@ -166,7 +167,7 @@ app.screens.forge = {
     const order = ['legendary', 'set', 'cursed', 'rare', 'magic', 'common'];
     const grid = h('<div class="grid-inv"></div>');
     for (const it of s.inventory.filter((i) => this.filter === 'all' || i.slot === this.filter).sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity) || b.ilvl - a.ilvl)) {
-      const d = h(`<div class="item rar-${it.rarity}">${esc(it.name)}<br><span class="dim">${SLOT_NAMES[it.slot]} · niv. ${it.ilvl}</span></div>`);
+      const d = h(`<div class="item rar-${it.rarity}">${itemIco(it)}${esc(it.name)}<br><span class="dim">${SLOT_NAMES[it.slot]} · niv. ${it.ilvl}</span></div>`);
       d.onclick = () => this.itemMenu(it, rng);
       grid.append(d);
     }
@@ -174,7 +175,7 @@ app.screens.forge = {
   },
   itemMenu(it, rng) {
     const s = app.state;
-    const el = app.mount(h(`<div class="tip" style="top:15%"><b class="rar-${it.rarity}">${esc(it.name)}</b> <span class="dim">niv. ${it.ilvl}</span>
+    const el = app.mount(h(`<div class="tip" style="top:15%">${itemIco(it)}<b class="rar-${it.rarity}">${esc(it.name)}</b> <span class="dim">niv. ${it.ilvl}</span>
       <div class="col" style="margin:6px 0">${itemLines(it).map((l, k) => `<div>${esc(l)}${k > 0 && k <= it.affixes.length ? ` <button data-e="${k - 1}" style="min-height:32px;font-size:.75em">Enchanter (${enchantCost(it)} ✧ + 1 ⚗)</button>` : ''}</div>`).join('')}</div>
       <div class="row"><button id="sal">Récupérer</button>${['common', 'magic'].includes(it.rarity) ? `<button id="up">Améliorer la rareté (${upgradeRarityCost(it)} ✧)</button>` : ''}<button id="x">Fermer</button></div></div>`));
     el.querySelector('#sal').onclick = () => { el.remove(); this.redraw(salvage(s, it.uid), 'Récupéré.'); };

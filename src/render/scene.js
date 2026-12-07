@@ -88,7 +88,16 @@ export function drawWorld(r, w, alpha) {
     if (u.st.fear) label(ctx, '!', x + rad, y - rad, 12, '#a66cff');
     if (u.st.burn) label(ctx, '♨', x - rad, y - rad, 10, '#ff8a2a');
   }
-  for (const p of w.projs) { circle(ctx, X(p.x), Y(p.y), p.big ? 6 : 4, p.team === 1 ? '#ffd84a' : '#3cdce6', '#000', 2); }
+  for (const p of w.projs) {
+    const fx = p.src?.def.id === 'mage' || p.element === 'fire' || p.status === 'burn' ? 'fx_fireball' : p.team === 1 ? 'fx_arrow' : 'fx_shadow';
+    const s = SPRITES.get(fx);
+    if (!s) { circle(ctx, X(p.x), Y(p.y), p.big ? 6 : 4, p.team === 1 ? '#ffd84a' : '#3cdce6', '#000', 2); continue; }
+    // flèche dessinée vers le haut-droite, boule de feu vers le bas-droite : on les tourne dans le sens du tir
+    const a = Math.atan2(p.vy, p.vx) + (fx === 'fx_arrow' ? Math.PI / 4 : fx === 'fx_fireball' ? -Math.PI / 4 : 0);
+    const c = s.canvas, k = T * (p.big ? 0.7 : 0.5) / Math.max(c.width, c.height);
+    ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(a); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(c, -c.width * k / 2, -c.height * k / 2, c.width * k, c.height * k); ctx.restore();
+  }
   for (const f of w.fx) {
     if (f.t <= 0) continue;
     ctx.globalAlpha = Math.min(1, f.t * 2);
