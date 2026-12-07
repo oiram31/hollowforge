@@ -1,0 +1,23 @@
+// unlock = numéro de zone dont le boss débloque le monstre (0 = début)
+export const MONSTERS = [
+  { id: 'skeleton', name: 'Squelette', letter: 'S', color: '#9aa7b8', hp: 60, dmg: 9, armor: 20, speed: 1.7, range: 0.9, atkCd: 1.0, unlock: 0, undead: true, lairCount: 3, lairCost: 60,
+    skills: [{ id: 'cleave', name: 'Taille', type: 'aoe', power: 1.4, radius: 1.2, at: 'self', cd: 5 }, { id: 'boneguard', name: 'Garde d\'os', type: 'shield', power: 0.4, dur: 3, cd: 9 }] },
+  { id: 'ghoul', name: 'Goule', letter: 'g', color: '#6f8f6a', hp: 50, dmg: 8, armor: 5, speed: 2.5, range: 0.8, atkCd: 0.7, unlock: 0, undead: true, lairCount: 3, lairCost: 60, onHit: { status: 'bleed', dur: 3 },
+    skills: [{ id: 'pounce', name: 'Bond', type: 'dash', power: 1.8, dist: 3, cd: 6 }, { id: 'frenzy', name: 'Frénésie', type: 'buff', status: 'haste', dur: 4, radius: 0, cd: 10 }] },
+  { id: 'spider', name: 'Araignée des caves', letter: 'a', color: '#4a4a6a', hp: 45, dmg: 7, armor: 10, speed: 2.2, range: 0.8, atkCd: 0.9, unlock: 1, lairCount: 3, lairCost: 80,
+    skills: [{ id: 'web', name: 'Toile', type: 'web', radius: 1.5, dur: 3, at: 'target', cd: 6 }, { id: 'venom', name: 'Venin', type: 'strike', power: 1.3, status: 'poison', dur: 4, cd: 5 }] },
+  { id: 'imp', name: 'Diablotin', letter: 'd', color: '#c04a3a', hp: 40, dmg: 10, armor: 0, speed: 2, range: 3.5, atkCd: 1.2, ranged: true, unlock: 2, lairCount: 2, lairCost: 110, projStatus: 'burn',
+    skills: [{ id: 'firebolt', name: 'Boule de feu', type: 'aoe', power: 2, radius: 1.4, at: 'target', status: 'burn', dur: 3, cd: 6 }, { id: 'blink', name: 'Clignement', type: 'dash', power: 0, dist: 3, cd: 7 }] },
+  { id: 'gargoyle', name: 'Gargouille', letter: 'G', color: '#6a6f7a', hp: 150, dmg: 10, armor: 55, speed: 1.3, range: 0.9, atkCd: 1.3, unlock: 2, lairCount: 1, lairCost: 140,
+    skills: [{ id: 'petrify', name: 'Pétrification', type: 'shield', power: 0.85, dur: 3, cd: 12 }, { id: 'slam', name: 'Coup de pierre', type: 'strike', power: 2, status: 'stun', dur: 1, cd: 7 }] },
+  { id: 'wraith', name: 'Spectre', letter: 'W', color: '#5ab0c0', hp: 55, dmg: 11, armor: 0, speed: 2, range: 0.9, atkCd: 1.0, unlock: 3, undead: true, phasing: true, lairCount: 2, lairCost: 170, res: { shadow: 0.5 },
+    skills: [{ id: 'terror', name: 'Terreur', type: 'fear', radius: 2.2, dur: 2.5, cd: 10 }, { id: 'drain', name: 'Drain', type: 'strike', power: 1.8, lifesteal: 0.5, cd: 5 }] },
+  { id: 'bonegolem', name: 'Golem d\'os', letter: 'O', color: '#d8d0b0', hp: 230, dmg: 16, armor: 40, speed: 1.1, range: 1.1, atkCd: 1.6, unlock: 3, undead: true, lairCount: 1, lairCost: 200,
+    skills: [{ id: 'shockwave', name: 'Onde de choc', type: 'aoe', power: 1.8, radius: 2.2, at: 'self', status: 'stun', dur: 0.8, cd: 8 }, { id: 'bonearmor', name: 'Carapace', type: 'shield', power: 0.5, dur: 4, cd: 12 }] },
+  { id: 'cultist', name: 'Cultiste', letter: 'c', color: '#8a2030', hp: 50, dmg: 7, armor: 5, speed: 1.7, range: 3, atkCd: 1.2, ranged: true, unlock: 4, lairCount: 2, lairCost: 230, healer: true,
+    skills: [{ id: 'darkheal', name: 'Soin impie', type: 'heal', power: 3, radius: 3, cd: 6 }, { id: 'curse', name: 'Malédiction', type: 'strike', power: 1.2, status: 'slow', dur: 3, cd: 6 }] },
+  { id: 'wyrmling', name: 'Jeune wyrm', letter: 'Y', color: '#d0602a', hp: 130, dmg: 13, armor: 25, speed: 1.6, range: 1.5, atkCd: 1.2, unlock: 5, lairCount: 1, lairCost: 300, res: { fire: 0.6 },
+    skills: [{ id: 'breath', name: 'Souffle de feu', type: 'aoe', power: 2.2, radius: 2, at: 'target', status: 'burn', dur: 4, cd: 7 }, { id: 'wingbeat', name: 'Battement d\'ailes', type: 'fear', radius: 1.8, dur: 1.5, cd: 10 }] },
+  { id: 'horror', name: 'Horreur sans nom', letter: 'H', color: '#5a2a7a', hp: 280, dmg: 18, armor: 35, speed: 1.3, range: 1.2, atkCd: 1.4, unlock: 6, elite: true, lairCount: 1, lairCost: 420,
+    skills: [{ id: 'spawn', name: 'Larves', type: 'summon', unit: 'larva', count: 3, cd: 12 }, { id: 'gaze', name: 'Regard', type: 'fear', radius: 2.5, dur: 2, cd: 10 }] },
+];

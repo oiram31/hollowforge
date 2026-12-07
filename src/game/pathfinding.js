@@ -6,13 +6,11 @@ function walk(g) {
   return (i) => !!W[g.cells[i]] && !g.blocked.has(i);
 }
 
-export function computeFlow(g, ok = walk(g)) {
+export function computeFlow(g, ok = walk(g), sources = null) {
   const dist = new Int32Array(g.w * g.h).fill(-1);
   const q = [];
-  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-    const i = y * g.w + x;
-    if (g.cells[i] === 'heart') { dist[i] = 0; q.push(i); }
-  }
+  if (sources) for (const i of sources) { if (ok(i)) { dist[i] = 0; q.push(i); } }
+  else for (let i = 0; i < g.w * g.h; i++) if (g.cells[i] === 'heart') { dist[i] = 0; q.push(i); }
   for (let h = 0; h < q.length; h++) {
     const i = q[h], x = i % g.w, y = (i / g.w) | 0;
     for (const [dx, dy] of DIRS) {
@@ -31,8 +29,8 @@ export function hasPath(g, ok) {
 }
 
 // Next cell index toward the heart from cell i (lowest distance neighbour).
-export function nextStep(g, i) {
-  const d = g.flow, x = i % g.w, y = (i / g.w) | 0;
+export function nextStep(g, i, d = g.flow) {
+  const x = i % g.w, y = (i / g.w) | 0;
   let best = -1, bd = d[i] < 0 ? 1e9 : d[i];
   for (const [dx, dy] of DIRS) {
     const nx = x + dx, ny = y + dy;

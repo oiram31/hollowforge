@@ -7,18 +7,55 @@ const FILES = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './src/core/audio.js',
   './src/core/events.js',
   './src/core/input.js',
   './src/core/loop.js',
   './src/core/rng.js',
   './src/core/save.js',
   './src/core/util.js',
+  './src/data/affixes.js',
+  './src/data/balance.js',
+  './src/data/curses.js',
+  './src/data/guilds.js',
+  './src/data/heroes.js',
+  './src/data/legendaries.js',
+  './src/data/monsters.js',
+  './src/data/research.js',
+  './src/data/rooms.js',
+  './src/data/sets.js',
+  './src/data/texts.js',
+  './src/data/traps.js',
+  './src/data/zones.js',
+  './src/game/combat.js',
+  './src/game/endless.js',
+  './src/game/entities.js',
+  './src/game/forge.js',
   './src/game/grid.js',
+  './src/game/guilds.js',
+  './src/game/heroes.js',
+  './src/game/loot.js',
+  './src/game/lordspells.js',
+  './src/game/monsters.js',
   './src/game/pathfinding.js',
+  './src/game/possession.js',
+  './src/game/progression.js',
+  './src/game/raid.js',
+  './src/game/research.js',
+  './src/game/rooms.js',
+  './src/game/traps.js',
+  './src/game/zones.js',
   './src/main.js',
   './src/render/renderer.js',
+  './src/render/scene.js',
+  './src/render/sprites.js',
   './src/ui/app.js',
+  './src/ui/menus.js',
+  './src/ui/prep.js',
+  './src/ui/raidscreen.js',
   './src/ui/style.css',
+
+
   // FILES:END
 ];
 
@@ -35,7 +72,8 @@ self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.ski
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.includes('/assets/sheets/')) {
+  // en local (développement) et pour les planches : réseau d'abord, cache en secours
+  if (url.pathname.includes('/assets/sheets/') || location.hostname === 'localhost') {
     e.respondWith(fetch(e.request).then((r) => {
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
       return r;

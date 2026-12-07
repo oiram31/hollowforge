@@ -6,7 +6,7 @@ export const WALKABLE = { floor: 1, entrance: 1, heart: 1, water: 1, ice: 1, lav
 
 export function makeGrid(w = 11, h = 19, opts = {}) {
   const cells = new Array(w * h).fill('rock');
-  const g = { w, h, cells, entrances: [], heart: null, traps: new Map(), lairs: new Map(), rooms: [], dug: 0, flow: null, blocked: new Set(), version: 0 };
+  const g = { w, h, cells, entrances: [], heart: null, traps: {}, lairs: {}, rooms: [], tempBlocks: [], dug: 0, flow: null, blocked: new Set(), version: 0 };
   for (let x = 0; x < w; x++) { cells[x] = 'wall'; cells[(h - 1) * w + x] = 'wall'; }
   for (let y = 0; y < h; y++) { cells[y * w] = 'wall'; cells[y * w + w - 1] = 'wall'; }
   const ents = opts.entrances || [Math.floor(w / 2)];
@@ -16,7 +16,10 @@ export function makeGrid(w = 11, h = 19, opts = {}) {
   g.heart = { x: hx, y: hy };
   for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) cells[(hy + dy) * w + hx + dx] = 'heart';
   // starter corridor straight down from each entrance
-  for (const ex of ents) for (let y = 1; y < hy; y++) cells[y * w + ex] = 'floor';
+  for (const ex of ents) {
+    for (let y = 1; y < hy; y++) cells[y * w + ex] = 'floor';
+    for (let x = Math.min(ex, hx); x <= Math.max(ex, hx + 1); x++) cells[(hy - 1) * w + x] = 'floor';
+  }
   for (const [i, t] of opts.terrain || []) cells[i] = t;
   refresh(g);
   return g;
@@ -53,7 +56,7 @@ export function canDig(g, x, y) {
 export function dig(g, x, y) {
   const err = canDig(g, x, y);
   if (err) return err;
-  g.cells[idx(g, x, y)] = 'floor';
+  g.cells[idx(g, x, y)] = g.hidden?.[idx(g, x, y)] || 'floor';
   g.dug++;
   refresh(g);
   return null;
@@ -74,7 +77,7 @@ export function roomCells(g, r) {
 export function fillRock(g, x, y) {
   const i = idx(g, x, y);
   if (g.cells[i] !== 'floor') return 'Seul un sol peut être rebouché.';
-  if (g.traps.has(i) || g.lairs.has(i)) return 'Retire d\'abord ce qui est posé ici.';
+  if (g.traps[i] || g.lairs[i]) return 'Retire d\'abord ce qui est posé ici.';
   if (wouldBlock(g, [i])) return 'Impossible : cela bloquerait le dernier chemin vers le Cœur.';
   g.cells[i] = 'rock'; refresh(g); return null;
 }

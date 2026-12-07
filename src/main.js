@@ -3,6 +3,9 @@ import { startLoop } from './core/loop.js';
 import { bindKeyboard, input } from './core/input.js';
 import { makeRenderer } from './render/renderer.js';
 import { app } from './ui/app.js';
+import './ui/prep.js';
+import './ui/raidscreen.js';
+import './ui/menus.js';
 
 const renderer = makeRenderer(document.getElementById('c'));
 bindKeyboard();

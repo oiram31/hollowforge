@@ -7,8 +7,7 @@ import { makeGrid, dig, idx, wouldBlock, canDig, fillRock } from '../src/game/gr
 import { heroPath } from '../src/game/pathfinding.js';
 import { gameFiles } from '../tools/sw-list.js';
 
-const tests = [];
-export const test = (name, fn) => tests.push({ name, fn });
+import { tests, test } from './harness.js';
 
 const memStore = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m }; };
 
