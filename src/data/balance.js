@@ -1,7 +1,7 @@
 // Tous les chiffres d'équilibrage. La simulation (tools/sim.js) règle ces valeurs.
 export const BALANCE = {
   heroGrowth: 1.11,
-  heroCountGrowth: 1.06, heroCountBase: 3,     // nombre de héros × par raid d'histoire          // PV et dégâts × par niveau
+  heroCountGrowth: 1.075, heroCountBase: 3.75,     // nombre de héros × par raid d'histoire          // PV et dégâts × par niveau
   monsterRankGrowth: 1.13,   // par rang de monstre
   trapLevelGrowth: 1.35,     // dégâts par niveau de piège
   championLevelGrowth: 1.09,
@@ -33,11 +33,11 @@ export const BALANCE = {
   salvageShards: { common: 1, magic: 3, rare: 8, legendary: 25, set: 20, cursed: 12 },
   inventorySize: 60,
   // champions
-  champsBase: 1, champsPerCrypt: 2, resurrectEssence: 10, cryptBase: 3, cryptMax: 12, championXpPerKill: 12, championXpNeed: 240,
+  champsBase: 1, champsPerCrypt: 2, resurrectEssence: 10, cryptBase: 3, cryptMax: 12, championXpPerKill: 12, championXpNeed: 80,
   // seigneur
   lordXpPerRaid: 40, lordXpPerKill: 4, lordXpGrowth: 1.075, lordMaxLevel: 60,
   // guildes
   grudgePerResurrect: 18, grudgeDecayPerRaid: 2, avengerThresholds: [40, 70, 95],
   // après-jeu
-  endlessGrowth: 1.1, endlessIncome: 0.3, abyssPerTier: 1,
+  endlessGrowth: 1.125, endlessIncome: 0.375, abyssPerTier: 1,
 };

@@ -348,4 +348,42 @@ function main() {
   console.log(md.slice(4, 40).join('\n'));
   process.exit(fails.length ? 1 : 0);
 }
-main();
+// ---------- réglage automatique : AUTOTUNE=1 node tools/sim.js ----------
+// Descente coordonnée sur quelques réglages de données ; affiche les meilleures valeurs à reporter dans balance.js / zones.js.
+const PARAMS = [
+  ['heroCountBase', 2, 4, () => B.heroCountBase, (v) => { B.heroCountBase = v; }],
+  ['heroCountGrowth', 1, 1.12, () => B.heroCountGrowth, (v) => { B.heroCountGrowth = v; }],
+  ...[1, 2, 3, 4, 5, 6].map((z) => ['income' + z, 0.05, 1.5, () => ZONES[z - 1].income, (v) => { ZONES[z - 1].income = v; }]),
+  ['endlessGrowth', 1.03, 1.2, () => B.endlessGrowth, (v) => { B.endlessGrowth = v; }],
+  ['endlessIncome', 0.05, 1.5, () => B.endlessIncome, (v) => { B.endlessIncome = v; }],
+];
+function score(n = 2) {
+  const ls = Array.from({ length: n }, (_, k) => playthrough(1 + k * 7919, PROFILES.moyen));
+  const RANGES = { 1: 4.5, 2: 8, 3: 8, 4: 8, 5: 8, 6: 10 };
+  let s = 0;
+  for (let z = 1; z <= 6; z++) { const m = ls.reduce((a, l) => a + (l.zones[z] || 20), 0) / n; s += Math.abs(Math.log(m / RANGES[z])) * 3; }
+  s += Math.max(0, Math.max(...ls.map((l) => l.freeStreakMax)) - 4) * 0.15;
+  const loss = ls.reduce((a, l) => a + l.losses, 0) / ls.reduce((a, l) => a + l.raids, 0);
+  s += Math.max(0, loss - 0.22) * 5 + Math.max(0, 0.1 - loss) * 5;
+  const eh = ls.reduce((a, l) => a + l.endlessHours, 0) / n;
+  s += Math.abs(Math.log(eh / 60)) * 2 + Math.max(...ls.map((l) => l.endlessStuck > 3 ? l.endlessStuck - 3 : 0));
+  return s;
+}
+function autotune() {
+  let best = score();
+  console.log('départ', best.toFixed(3));
+  for (let round = 0; round < Number(process.env.ROUNDS || 4); round++) {
+    const step = 0.25 / (round + 1);
+    for (const [name, lo, hi, get, set] of PARAMS) {
+      for (const dir of [1, -1]) {
+        const old = get();
+        const nv = Math.min(hi, Math.max(lo, name.includes('Growth') ? 1 + (old - 1) * (1 + dir * step) : old * (1 + dir * step)));
+        set(nv);
+        const s = score();
+        if (s < best) { best = s; console.log(round, name, nv.toFixed(4), '→', s.toFixed(3)); break; } else set(old);
+      }
+    }
+  }
+  console.log('MEILLEUR', best.toFixed(3), JSON.stringify(Object.fromEntries(PARAMS.map(([n, , , g]) => [n, +g().toFixed(4)]))));
+}
+if (process.env.AUTOTUNE) autotune(); else main();

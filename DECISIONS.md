@@ -21,3 +21,5 @@
 - Simulation : le combat est remplacé par un modèle de puissance (pièges × exposition, monstres, champions, bonus de possession) contre la puissance des héros ; la probabilité de victoire suit une logistique calibrée sur de vrais raids sans affichage. Le bot creuse des « bosses » en U pour allonger le chemin.
 - Les planches de test du découpeur sont générées en mémoire par le test (pas de fichiers à créer puis supprimer).
 - Une planche absente renvoie une réponse vide (204) via le service worker et tools/serve.js, pour ne pas afficher d'erreur 404 dans la console.
+- Test navigateur Playwright : la commande npx playwright existe sur la machine, mais l'utiliser dans les tests demanderait d'installer un paquet npm (téléchargement). Pour rester sans dépendance, ce test n'est pas ajouté ; le jeu a été vérifié à la main dans le navigateur intégré (écran titre, préparation, raid, aucune erreur console).
+- Réglages issus de la simulation (provisoires) : 3,75 héros au départ d'une zone, +7,5 % de héros par raid d'histoire ; revenus par zone 0,7 / 0,26 / 0,44 / 0,26 / 0,44 / 0,38 ; XP de champion 80 × 1,11^(niveau−1) ; Siège éternel +12,5 % de puissance par palier.
