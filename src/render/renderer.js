@@ -23,7 +23,12 @@ function drawStatic(r, g) {
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     const t = g.cells[y * g.w + x];
     const sp = SPRITES.get(`tile_${TILE_KIND[t]}_${g.zone || 1}`);
-    if (sp) { x2.drawImage(sp.canvas, x * T, y * T, T, T); continue; }
+    if (sp) {
+      const c = sp.canvas, s = Math.min(c.width, c.height); x2.drawImage(c, (c.width - s) / 2, (c.height - s) / 2, s, s, x * T, y * T, T, T);
+      // murs indestructibles plus sombres que la roche à creuser
+      if (t === 'wall') { x2.fillStyle = '#000a'; x2.fillRect(x * T, y * T, T, T); } else if (t === 'rock') { x2.fillStyle = '#0003'; x2.fillRect(x * T, y * T, T, T); }
+      continue;
+    }
     x2.fillStyle = TILE_COL[t] || '#f0f'; x2.fillRect(x * T, y * T, T, T);
     x2.strokeStyle = '#0006'; x2.lineWidth = 1; x2.strokeRect(x * T + .5, y * T + .5, T - 1, T - 1);
     if (t === 'rock') { x2.fillStyle = '#ffffff10'; x2.fillRect(x * T + 6, y * T + 6, 6, 4); x2.fillRect(x * T + 18, y * T + 18, 5, 4); }

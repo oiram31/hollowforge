@@ -25,12 +25,12 @@
   const out = document.getElementById('out');
   async function run(tol) {
     out.innerHTML = '';
+    await new Promise((r) => { const q = indexedDB.deleteDatabase('hollowforge-sprites'); q.onsuccess = q.onerror = q.onblocked = r; }); // pas de cache ici
     for (const sheet of SHEETS) {
       const sec = document.createElement('section');
       sec.innerHTML = `<h2>${sheet.file} <small>(${sheet.cols} × ${sheet.rows}, ${sheet.names.length} dessins)</small></h2>`;
       out.append(sec);
       try {
-        indexedDB.deleteDatabase('hollowforge-sprites'); // pas de cache ici : on veut voir le vrai résultat
         const r = await loadSheet(sheet, '../assets/sheets/', tol);
         if (r.missing) { sec.insertAdjacentHTML('beforeend', '<p class="warn">Planche absente : le jeu utilise les formes provisoires.</p>'); continue; }
         sec.insertAdjacentHTML('beforeend', r.error ? `<p class="${r.mode === 'échec' ? 'err' : 'warn'}">${r.error}</p>` : `<p class="ok">${r.cuts.length} dessins trouvés (zones connectées).</p>`);

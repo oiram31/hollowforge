@@ -77,8 +77,8 @@ export function sliceRGBA(px, w, h, sheet, tol = 90) {
 // ---------- navigateur : chargement, cache IndexedDB ----------
 const DB = 'hollowforge-sprites';
 const idb = () => new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('cuts'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const idbGet = async (k) => { const db = await idb(); return new Promise((res) => { const r = db.transaction('cuts').objectStore('cuts').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); };
-const idbPut = async (k, v) => { const db = await idb(); db.transaction('cuts', 'readwrite').objectStore('cuts').put(v, k); };
+const idbGet = async (k) => { const db = await idb(); return new Promise((res) => { const r = db.transaction('cuts').objectStore('cuts').get(k); r.onsuccess = () => { db.close(); res(r.result); }; r.onerror = () => { db.close(); res(null); }; }); };
+const idbPut = async (k, v) => { const db = await idb(); const t = db.transaction('cuts', 'readwrite'); t.objectStore('cuts').put(v, k); t.oncomplete = t.onerror = () => db.close(); };
 
 export async function loadSheet(sheet, base = './assets/sheets/', tol = 90) {
   const resp = await fetch(base + sheet.file, { cache: 'no-cache' }).catch(() => null);

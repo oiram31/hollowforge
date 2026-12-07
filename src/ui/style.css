@@ -36,8 +36,8 @@ h2 { margin:.2em 0; color:var(--soul); font-size:1.2em; }
 /* habillage par images (src/ui/skin.js) */
 .screen { background-image: linear-gradient(#0b0e16aa, #0b0e16cc), var(--img-menu, none); background-size: cover; background-position: center; }
 .screen.title { background-image: linear-gradient(#0b0e1640, #0b0e1680), var(--img-title, var(--img-menu, none)); }
-.skin-panel .card { border: 14px solid transparent; border-image: var(--img-panel) 22% fill stretch; background: none; border-radius: 0; }
-.skin-button button { border: 10px solid transparent; border-image: var(--img-button) 28% fill stretch; background: none; border-radius: 0; }
+.skin-panel .card { border: 9px solid transparent; border-image: var(--img-panel) 17% fill stretch; background: none; border-radius: 0; }
+.skin-button button { border-style: solid; border-color: transparent; border-width: 7px 6px; padding: 2px 6px; border-image: var(--img-button) 26% 6.5% fill stretch; background: none; border-radius: 0; }
 .skin-button button.on, .skin-button button.primary { filter: brightness(1.35) drop-shadow(0 0 4px #ff8a2a88); }
 .skin-logo .title h1 { color: transparent; text-shadow: none; background: var(--img-logo) center / contain no-repeat; height: 24vh; }
 .version { position:fixed; left:8px; bottom:calc(6px + env(safe-area-inset-bottom)); font-size:12px; color:var(--dim); pointer-events:none; }

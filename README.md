@@ -45,5 +45,5 @@ La partie est sauvegardée automatiquement sur l'appareil (après chaque raid, c
 
 - `node tests/run.js` : lance tous les tests automatiques.
 - `node tools/sim.js` : simule des parties complètes et écrit `docs/BALANCE.md`.
-- `node tools/make-icons.js` : régénère les icônes ; `node tools/sw-list.js` : met à jour la liste des fichiers hors ligne après un ajout de fichier dans `src/`.
+- `node tools/make-icons.js` : recrée des icônes provisoires (attention, ça remplace l'icône actuelle tirée de ton image) ; `node tools/sw-list.js` : met à jour la liste des fichiers hors ligne après un ajout de fichier dans `src/`.
 - `PROGRESS.md` : avancement ; `DECISIONS.md` : choix faits pendant la construction.
