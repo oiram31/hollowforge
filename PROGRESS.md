@@ -7,8 +7,8 @@
 - [ ] 5. Butin, inventaire, Forge, champions.
 - [ ] 6. Recherche, niveau du Seigneur, raids libres, adaptation, renommée.
 - [ ] 7. Guildes, Vengeurs, capture et reprise.
-- [ ] 8. 6 zones, terrains, boss, carte, tutoriel.
-- [ ] 9. Siège éternel, Malédictions, Marques, défi de la semaine.
+- [x] 8. 6 zones (eau, racines qui repoussent après 2 raids, glace, lave, 2 entrées en zone 6), boss à 3 phases avec attaques annoncées (zones rouges 0,8 s), légendaire + âme unique garantis, carte des zones, tutoriel des 4 premiers raids.
+- [x] 9. Siège éternel (paliers infinis, 2 à 4 Malédictions, légendaires ancestraux dès le palier 20), Marques de l'abîme à rendements décroissants, défi de la semaine à graine fixe avec score local.
 - [ ] 10. Simulation d'économie et réglages.
 - [ ] 11. Découpeur de planches, sprites.html.
 - [ ] 12. Son, particules, options, export/import, Codex.
