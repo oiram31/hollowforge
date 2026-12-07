@@ -13,8 +13,15 @@ import { loadSkin } from './ui/skin.js';
 const renderer = makeRenderer(document.getElementById('c'));
 bindKeyboard();
 app.init(renderer);
-loadSkin().catch(() => {});
-loadAllSheets(SPRITES).then(() => { renderer.cacheVer = -1; });
+// écran de chargement : habillage puis découpe des planches (mise en cache après le premier lancement)
+const ld = document.getElementById('loading'), bar = ld.querySelector('.ld-bar i');
+const t0 = performance.now();
+loadSkin().catch(() => {})
+  .then(() => loadAllSheets(SPRITES, (p) => { bar.style.width = Math.round(p * 100) + '%'; }))
+  .finally(() => {
+    renderer.cacheVer = -1; bar.style.width = '100%';
+    setTimeout(() => { ld.classList.add('done'); setTimeout(() => ld.remove(), 500); }, Math.max(0, 900 - (performance.now() - t0)));
+  });
 startLoop((dt) => { input.update(); app.update(dt); }, (alpha) => app.render(alpha));
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

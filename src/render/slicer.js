@@ -108,8 +108,9 @@ export async function loadSheet(sheet, base = './assets/sheets/', tol = 90) {
   return { sheet, cuts, mode: res.mode, error: res.error };
 }
 
-export async function loadAllSheets(registry) {
-  for (const sheet of SHEETS) {
+export async function loadAllSheets(registry, onProgress = () => {}) {
+  for (const [k, sheet] of SHEETS.entries()) {
+    onProgress(k / SHEETS.length);
     try { const r = await loadSheet(sheet); for (const cut of r.cuts) registry.set(cut.name, cut); } catch (e) { console.warn('Planche ignorée', sheet.file, e); }
   }
 }

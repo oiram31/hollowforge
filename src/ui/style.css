@@ -41,6 +41,12 @@ h2 { margin:.2em 0; color:var(--soul); font-size:1.2em; }
 .skin-button button.on, .skin-button button.primary { filter: brightness(1.35) drop-shadow(0 0 4px #ff8a2a88); }
 .skin-logo .title h1 { color: transparent; text-shadow: none; background: var(--img-logo) center / contain no-repeat; height: 24vh; }
 .version { position:fixed; left:8px; bottom:calc(6px + env(safe-area-inset-bottom)); font-size:12px; color:var(--dim); pointer-events:none; }
+#loading { position:fixed; inset:0; z-index:20; background:#05060a url(../../assets/sheets/ui_loading.png) center top / cover no-repeat; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:0 10% calc(40px + env(safe-area-inset-bottom)); gap:10px; transition:opacity .5s; }
+#loading.done { opacity:0; pointer-events:none; }
+#loading .ld-logo { width:100%; height:18vh; background:var(--img-logo) center / contain no-repeat; }
+#loading .ld-bar { width:100%; height:14px; border:2px solid #ff8a2a; border-radius:7px; background:#000a; overflow:hidden; }
+#loading .ld-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #ff8a2a, #ffd84a); transition:width .2s; }
+#loading .ld-txt { color:#e6e8ef; font-weight:700; text-shadow:0 0 6px #000; }
 #toast { position:fixed; left:50%; bottom:40%; transform:translateX(-50%); background:#000c; border:2px solid var(--ember); padding:8px 14px; border-radius:10px; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90%; text-align:center; z-index:9; }
 #toast.show { opacity:1; }
 .banner { position:fixed; top:env(safe-area-inset-top); left:0; right:0; background:var(--soul); color:#000; text-align:center; padding:12px; font-weight:700; z-index:10; cursor:pointer; }
