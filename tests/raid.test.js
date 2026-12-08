@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from './harness.js';
-import { mitigate, applyStatus, damage } from '../src/game/combat.js';
+import { mitigate, applyStatus, damage, pathToward } from '../src/game/combat.js';
 import { makeUnit } from '../src/game/entities.js';
 import { HEROES } from '../src/data/heroes.js';
 import { makeGroups } from '../src/game/heroes.js';
@@ -30,6 +30,15 @@ test('combat : états et achèvement → âme pure', () => {
   const w2 = createRaid({ grid: referenceDungeon(1), groups: [[{ cls: 'archer', level: 1 }]], seed: 3 });
   damage(w2, null, w2.units.find((u) => u.team === 1), 1e6);
   assert.ok(!w2.stats.souls.archer && w2.stats.bones > 0, 'tué par autre chose → débris');
+});
+
+test('déplacement : un monstre contourne les murs pour rejoindre sa cible', () => {
+  const g = referenceDungeon(1), cx = Math.floor(g.w / 2);
+  const w = createRaid({ grid: g, groups: [[{ cls: 'warrior', level: 1 }]], seed: 1 });
+  const m = w.units.find((u) => u.team === 0 && !u.def.phasing);
+  m.x = cx - 2 + 0.5; m.y = 10.5; // dans le couloir de gauche ; cible dans le couloir central, derrière un mur
+  for (let k = 0; k < 600 && Math.hypot(m.x - (cx + 0.5), m.y - 14.5) > 0.5; k++) pathToward(w, m, cx + 0.5, 14.5, 1 / 30);
+  assert.ok(Math.hypot(m.x - (cx + 0.5), m.y - 14.5) <= 0.5, 'le monstre a contourné le mur');
 });
 
 for (const z of ZONES) {

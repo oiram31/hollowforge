@@ -3,6 +3,7 @@ import { BALANCE as B } from '../data/balance.js';
 import { SUMMONS } from '../data/heroes.js';
 import { makeUnit } from './entities.js';
 import { isWalkable } from './grid.js';
+import { computeFlow, nextStep } from './pathfinding.js';
 
 export function mitigate(raw, armor, res = 0) {
   return raw * (B.armorK / (B.armorK + Math.max(0, armor))) * (1 - Math.min(B.resCap, res));
@@ -68,6 +69,29 @@ export function moveToward(w, u, tx, ty, dt, mult = 1) {
   if (l < 0.02) return;
   const s = Math.min(l, speedOf(u) * dt * mult);
   stepBy(w, u, (dx / l) * s, (dy / l) * s);
+}
+
+// Ligne droite praticable ? (trois lignes parallèles pour tenir compte de la largeur du personnage)
+function clearLine(g, x0, y0, x1, y1) {
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.2), px = -(y1 - y0) / (d || 1) * 0.2, py = (x1 - x0) / (d || 1) * 0.2;
+  for (let k = 0; k <= n; k++) for (const o of [-1, 0, 1]) {
+    const x = x0 + (x1 - x0) * k / n + px * o, y = y0 + (y1 - y0) * k / n + py * o;
+    if (!isWalkable(g, Math.floor(y) * g.w + Math.floor(x))) return false;
+  }
+  return true;
+}
+
+// Se déplacer vers une cible en suivant les couloirs (champ de distances vers la case cible, mis en cache).
+export function pathToward(w, u, tx, ty, dt, mult = 1) {
+  const g = w.g;
+  if (u.def.phasing || clearLine(g, u.x, u.y, tx, ty)) return moveToward(w, u, tx, ty, dt, mult);
+  const ci = Math.floor(u.y) * g.w + Math.floor(u.x), ti = Math.floor(ty) * g.w + Math.floor(tx);
+  if (w.pcVer !== g.version) { w.pc = new Map(); w.pcVer = g.version; }
+  let f = w.pc.get(ti);
+  if (!f) { f = computeFlow(g, undefined, [ti]); w.pc.set(ti, f); }
+  const j = f[ci] > 0 ? nextStep(g, ci, f) : -1;
+  if (j < 0) return moveToward(w, u, tx, ty, dt, mult);
+  moveToward(w, u, (j % g.w) + 0.5, Math.floor(j / g.w) + 0.5, dt, mult);
 }
 
 export function stepBy(w, u, mx, my) {

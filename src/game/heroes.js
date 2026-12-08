@@ -3,7 +3,7 @@ import { HEROES } from '../data/heroes.js';
 import { ZONES, zoneLevel, BOSS_RAID } from '../data/zones.js';
 import { BALANCE as B } from '../data/balance.js';
 import { nextStep } from './pathfinding.js';
-import { moveToward, useSkill, basicAttack, enemiesOf, alliesOf, nearest, canAct } from './combat.js';
+import { moveToward, pathToward, useSkill, basicAttack, enemiesOf, alliesOf, nearest, canAct } from './combat.js';
 
 export const heroDef = (id) => HEROES.find((h) => h.id === id);
 
@@ -58,7 +58,7 @@ function fleeTarget(w, u) {
 export function fight(w, u, tgt, dt) {
   const d = Math.hypot(tgt.x - u.x, tgt.y - u.y);
   for (const s of u.skills) if (s.t <= 0 && s.type !== 'heal' && s.type !== 'disarm' && d < Math.max(u.range, 2.5) + 0.5 && w.rng.next() < 0.05) useSkill(w, u, s, tgt);
-  if (d > u.range + tgt.r) moveToward(w, u, tgt.x, tgt.y, dt);
+  if (d > u.range + tgt.r) pathToward(w, u, tgt.x, tgt.y, dt);
   else if (u.atkT <= 0) basicAttack(w, u, tgt);
 }
 
@@ -93,7 +93,7 @@ export function heroThink(w, u, dt) {
   // 7. piller (voleurs)
   if (u.def.pillager) {
     const room = w.pillageTarget(u);
-    if (room) { if (room.arrived) w.pillage(u, room.room); else moveToward(w, u, room.x, room.y, dt); return; }
+    if (room) { if (room.arrived) w.pillage(u, room.room); else pathToward(w, u, room.x, room.y, dt); return; }
   }
   // 8. suivre le champ de flux
   const t = flowTarget(w, u);

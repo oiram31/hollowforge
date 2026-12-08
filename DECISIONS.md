@@ -37,3 +37,4 @@
 - Habillage facultatif du menu : assets/sheets/ui_title.png, ui_menu.png (fonds), ui_panel.png et ui_button.png (cadres étirés par border-image), ui_logo.png (fond magenta retiré).
 - Icône de l'appli tirée de l'image fournie (redimensionnée en 192 et 512 px). Cadres panneau/bouton recadrés sur le cadre lui-même. Les dalles sont affichées à partir du carré central de chaque dessin.
 - Écran de chargement (assets/sheets/ui_loading.png + logo + barre) affiché pendant l'habillage et la découpe des planches, au moins 0,9 s. Logo ui_logo.png ajouté.
+- Déplacements : quand la cible n'est pas en ligne droite praticable, monstres, champions et héros (poursuite, pillage, retour au repaire) suivent un chemin case par case (champ de distances vers la case cible, mis en cache par raid).
