@@ -1,5 +1,5 @@
 // Service worker : réseau d'abord (toujours la dernière version), cache en secours hors ligne ; prend la main dès l'installation.
-const VERSION = 'hf-1.7.1';
+const VERSION = 'hf-1.7.2';
 const FILES = [
   // FILES:BEGIN (mis à jour par node tools/sw-list.js)
   './',
