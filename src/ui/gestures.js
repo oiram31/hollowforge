@@ -13,7 +13,8 @@ export function gestures(canvas, onTap, view, min = 1, max = 4) {
     if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
-    if (pts.size >= 2) view.zoom = Math.min(max, Math.max(min, z0 * dist() / d0));
+    // deux doigts : pincer = zoom, glisser = déplacer la caméra (on suit le milieu des doigts)
+    if (pts.size >= 2) { view.zoom = Math.min(max, Math.max(min, z0 * dist() / d0)); view.px -= dx / pts.size; view.py -= dy / pts.size; }
     else if (moved || Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 10) { moved = true; view.px -= dx; view.py -= dy; }
   };
   const up = (e) => {
