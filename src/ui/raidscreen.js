@@ -129,7 +129,7 @@ app.screens.raid = {
     el.querySelector('#mv').textContent = Math.floor(w.malice) + '/' + B.maliceMax;
     const heroes = w.units.filter((o) => o.team === 1 && o.hp > 0 && !o.gone).length;
     el.querySelector('#waves').textContent = `Vagues ${w.waveIdx}/${w.waves.length} · Héros ${heroes}`;
-    el.querySelector('#heart').textContent = `Cœur ${Math.round(100 * (1 - w.heartProgress))} %`;
+    el.querySelector('#heart').textContent = `Cœur ${Math.max(0, Math.round(100 * (1 - w.heartProgress)))} %`;
     el.querySelector('#heart').style.color = w.heartProgress > 0 ? '#e5483b' : '#fff';
   },
 };
